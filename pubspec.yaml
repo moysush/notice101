@@ -1,0 +1,40 @@
+name: notice101
+description: "Notice 101 - a small school notice board (assessment project)."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  dio: ^5.8.0
+  easy_localization: ^3.0.7
+  flutter_riverpod: ^3.0.0
+  freezed_annotation: ^3.0.0
+  go_router: ^16.0.0
+  # The exact intl version is pinned by flutter_localizations.
+  intl: any
+  json_annotation: ^4.9.0
+  riverpod_annotation: ^3.0.0
+  shared_preferences: ^2.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  build_runner: ^2.5.0
+  flutter_lints: ^6.0.0
+  freezed: ^3.0.0
+  json_serializable: ^6.9.0
+  riverpod_generator: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/mock/
+    - assets/translations/

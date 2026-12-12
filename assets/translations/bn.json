@@ -1,0 +1,64 @@
+{
+  "app": {
+    "title": "নোটিশ ১০১"
+  },
+  "notices": {
+    "title": "নোটিশ",
+    "markAllRead": "সব পড়া হয়েছে",
+    "new": "নতুন",
+    "unreadA11y": "না-পড়া নোটিশ",
+    "readA11y": "পড়া নোটিশ",
+    "unreadCount": "{n}টি না-পড়া",
+    "attachment": "সংযুক্তি",
+    "linkCopied": "লিংক কপি হয়েছে",
+    "loading": "নোটিশ লোড হচ্ছে"
+  },
+  "filters": {
+    "all": "সব",
+    "unread": "না-পড়া",
+    "exams": "পরীক্ষা",
+    "classes": "ক্লাস",
+    "general": "সাধারণ"
+  },
+  "category": {
+    "classes": "ক্লাস",
+    "exams": "পরীক্ষা",
+    "general": "সাধারণ"
+  },
+  "time": {
+    "justNow": "এইমাত্র",
+    "minutesAgo": "{n} মিনিট আগে",
+    "hoursAgo": "{n} ঘণ্টা আগে",
+    "yesterday": "গতকাল"
+  },
+  "empty": {
+    "noNoticesTitle": "এখনো কোনো নোটিশ নেই",
+    "noNoticesBody": "স্কুলের নতুন নোটিশ এখানে দেখা যাবে",
+    "caughtUpTitle": "সব নোটিশ পড়া শেষ",
+    "caughtUpBody": "এখন কোনো না-পড়া নোটিশ নেই।",
+    "categoryTitle": "এখানে এখনো কিছু নেই",
+    "categoryBody": "এই বিভাগে কোনো নোটিশ নেই।"
+  },
+  "error": {
+    "loadTitle": "নোটিশ লোড করা যায়নি",
+    "loadBody": "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
+    "refreshFailed": "রিফ্রেশ করা যায়নি। আগের নোটিশগুলো দেখানো হচ্ছে।",
+    "markReadFailed": "পড়া হিসেবে চিহ্নিত করা যায়নি",
+    "markAllFailed": "সব পড়া হিসেবে চিহ্নিত করা যায়নি"
+  },
+  "common": {
+    "retry": "আবার চেষ্টা"
+  },
+  "language": {
+    "switchTo": "English",
+    "tooltip": "ভাষা পরিবর্তন"
+  },
+  "debug": {
+    "title": "ডিবাগ সুইচ",
+    "failNextLoad": "পরের লোড ব্যর্থ করুন",
+    "failNextSave": "পরের সেভ ব্যর্থ করুন",
+    "forceEmpty": "কোনো নোটিশ ফেরত দেবেন না",
+    "reload": "এখনই রিলোড",
+    "hint": "ব্যর্থ-সুইচ একবার কাজ করে, তারপর বন্ধ হয়ে যায়। ফল দেখতে \"এখনই রিলোড\" চাপুন।"
+  }
+}

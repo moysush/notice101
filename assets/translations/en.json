@@ -1,0 +1,64 @@
+{
+  "app": {
+    "title": "Notice 101"
+  },
+  "notices": {
+    "title": "Notices",
+    "markAllRead": "Mark all read",
+    "new": "New",
+    "unreadA11y": "Unread notice",
+    "readA11y": "Read notice",
+    "unreadCount": "{n} unread",
+    "attachment": "Attachment",
+    "linkCopied": "Link copied",
+    "loading": "Loading notices"
+  },
+  "filters": {
+    "all": "All",
+    "unread": "Unread",
+    "exams": "Exams",
+    "classes": "Classes",
+    "general": "General"
+  },
+  "category": {
+    "classes": "Classes",
+    "exams": "Exams",
+    "general": "General"
+  },
+  "time": {
+    "justNow": "Just now",
+    "minutesAgo": "{n} min ago",
+    "hoursAgo": "{n} h ago",
+    "yesterday": "Yesterday"
+  },
+  "empty": {
+    "noNoticesTitle": "No notices yet",
+    "noNoticesBody": "New notices from your school show up here",
+    "caughtUpTitle": "You're all caught up",
+    "caughtUpBody": "No unread notices right now.",
+    "categoryTitle": "Nothing here yet",
+    "categoryBody": "There are no notices in this category."
+  },
+  "error": {
+    "loadTitle": "Couldn't load notices",
+    "loadBody": "Check your connection and try again.",
+    "refreshFailed": "Couldn't refresh. Showing the last saved notices.",
+    "markReadFailed": "Couldn't mark as read",
+    "markAllFailed": "Couldn't mark all as read"
+  },
+  "common": {
+    "retry": "Retry"
+  },
+  "language": {
+    "switchTo": "বাংলা",
+    "tooltip": "Change language"
+  },
+  "debug": {
+    "title": "Debug switches",
+    "failNextLoad": "Fail the next load",
+    "failNextSave": "Fail the next save",
+    "forceEmpty": "Return no notices",
+    "reload": "Reload now",
+    "hint": "Fail switches work once, then turn off. Tap Reload now to see the result."
+  }
+}
