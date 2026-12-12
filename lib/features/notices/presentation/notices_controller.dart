@@ -1,0 +1,93 @@
+import 'package:notice101/features/notices/domain/notice.dart';
+import 'package:notice101/features/notices/domain/notice_repository.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'notices_controller.g.dart';
+
+/// Holds the notice list and handles every change to read state.
+///
+/// Saves are optimistic: the list changes first, then the save runs.
+/// If the save fails, only the notices this call changed are rolled back.
+@riverpod
+class NoticesController extends _$NoticesController {
+  /// Notices whose "read" save is still running (double-tap guard).
+  final Set<String> _savingIds = {};
+  bool _savingAll = false;
+
+  NoticeRepository get _repository => ref.read(noticeRepositoryProvider);
+
+  @override
+  Future<NoticeFeed> build() {
+    return ref.watch(noticeRepositoryProvider).fetchNotices();
+  }
+
+  /// Marks one notice as read. Returns false only when the save failed
+  /// (the notice is unread again and the UI should offer Retry).
+  Future<bool> markRead(String id) async {
+    final feed = state.value;
+    if (feed == null || _savingAll || _savingIds.contains(id)) return true;
+    final notice = feed.notices.where((n) => n.id == id).firstOrNull;
+    if (notice == null || notice.isRead) return true;
+
+    _savingIds.add(id);
+    _setRead({id}, isRead: true); // 1. optimistic: badge counts down now
+    try {
+      await _repository.markRead(id); // 2. save
+      // Applied again in case a pull-to-refresh finished during the save.
+      _setRead({id}, isRead: true);
+      return true;
+    } catch (_) {
+      _setRead({id}, isRead: false); // 3. rollback
+      return false;
+    } finally {
+      _savingIds.remove(id);
+    }
+  }
+
+  /// Marks every unread notice as read. Returns false only when the save
+  /// failed (those notices are unread again).
+  Future<bool> markAllRead() async {
+    final feed = state.value;
+    if (feed == null || _savingAll) return true;
+    final unreadIds = {
+      for (final n in feed.notices)
+        if (!n.isRead) n.id,
+    };
+    if (unreadIds.isEmpty) return true;
+
+    _savingAll = true;
+    _setRead(unreadIds, isRead: true);
+    try {
+      await _repository.markAllRead(unreadIds.toList());
+      _setRead(unreadIds, isRead: true);
+      return true;
+    } catch (_) {
+      // Only roll back what this call changed, not notices read by hand.
+      _setRead(unreadIds, isRead: false);
+      return false;
+    } finally {
+      _savingAll = false;
+    }
+  }
+
+  /// Debug helper: forget the current list and load again, so the
+  /// skeleton -> data / empty / error flow can be shown on demand.
+  void reloadFromScratch() {
+    state = const AsyncLoading();
+    ref.invalidateSelf();
+  }
+
+  void _setRead(Set<String> ids, {required bool isRead}) {
+    if (!ref.mounted) return;
+    final feed = state.value;
+    if (feed == null) return;
+    state = AsyncData(
+      feed.copyWith(
+        notices: [
+          for (final n in feed.notices)
+            ids.contains(n.id) ? n.copyWith(isRead: isRead) : n,
+        ],
+      ),
+    );
+  }
+}
