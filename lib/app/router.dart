@@ -1,5 +1,5 @@
 import 'package:go_router/go_router.dart';
-import 'package:notice101/features/notices/presentation/notices_screen.dart';
+import 'package:notice101/features/notices/presentation/screens/notices_screen.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'router.g.dart';

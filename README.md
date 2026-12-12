@@ -49,19 +49,61 @@ Fail switches work once and then turn themselves off. There are no random errors
 
 ```
 lib/
-├─ main.dart                  # setup; connects data layer to the domain interface
-├─ app/                       # MaterialApp, go_router, theme (palette + spacing)
+├─ main.dart                      # composition root: plugs data into presentation
+├─ app/                           # MaterialApp, go_router
 ├─ core/
-│  ├─ debug/debug_flags.dart  # fail-once switches
+│  ├─ design_system/              # token-based design system (see below)
+│  ├─ debug/debug_flags.dart      # fail-once switches
 │  └─ network/internet_checker.dart
 └─ features/notices/
-   ├─ domain/                 # Notice entities, NoticeRepository interface
-   ├─ data/                   # mock Dio adapter, DTOs, remote + local sources
-   └─ presentation/           # controller, view providers, screen, widgets
+   ├─ domain/                     # plain Dart: no Flutter, Riverpod or Dio
+   │  ├─ entities/                # Notice, NoticeFeed, LocalizedText
+   │  ├─ failures/                # NoticeFailure
+   │  ├─ repositories/            # NoticeRepository (interface)
+   │  └─ usecases/                # GetNotices, MarkNoticeRead, MarkAllNoticesRead
+   ├─ data/
+   │  ├─ datasources/             # remote (Dio), local (shared_preferences), mock/
+   │  ├─ models/                  # JSON DTOs + mapping to entities
+   │  ├─ repositories/            # NoticeRepositoryImpl
+   │  └─ notice_data_providers.dart
+   └─ presentation/
+      ├─ providers/               # repository port + use-case providers
+      ├─ controllers/             # NoticesController, filters, unread count
+      ├─ screens/                 # NoticesScreen
+      ├─ widgets/                 # card, chips, skeleton, state views, debug sheet
+      └─ utils/                   # time and number formatting
 ```
 
-Screens import only `domain` and `presentation`. `main.dart` is the only file
-that touches `data`, through a provider override.
+### Clean architecture rules
+
+Dependencies point inwards: `presentation → domain ← data`.
+
+- **Domain** knows nothing else. It defines entities, the repository
+  interface and one use case per action.
+- **Data** implements the interface and turns every Dio error into a
+  `NoticeFailure`.
+- **Presentation** calls use cases only. `noticeRepositoryProvider` is a *port*
+  that throws until `main.dart` (the composition root) overrides it with the
+  data implementation. Tests override it with a fake.
+- No screen or widget imports `data/`.
+
+### Design system (token-based, 3 tiers)
+
+| Tier | Where | Example | Who may use it |
+|---|---|---|---|
+| 1. Primitive tokens | `core/design_system/tokens/` | `ColorTokens.cyan600`, `SpaceTokens.space16` | Only the theme layer |
+| 2. Semantic roles | `core/design_system/theme/` | `colors.brandSubtle`, `textStyles.cardTitleUnread`, `sizes.iconTile`, `motion.fast` | Widgets |
+| 3. Components | `features/*/presentation/widgets/` | `NoticeCard` | — |
+
+- Widgets import only `design_system.dart`, which does not export the tokens.
+  They read `context.colors`, `context.textStyles`, `context.spacing`,
+  `context.radius`, `context.sizes`, `context.motion` and `context.opacity`.
+- Widgets contain no hex colours, `Colors.*`, `ColorScheme` lookups, font
+  weights, durations or magic numbers.
+- Material's `ColorScheme` is filled from the same semantic roles, so built-in
+  widgets (chips, buttons, snackbars, switches) match ours.
+- **To retheme:** change a primitive token (affects every role that uses it), or
+  point a role at a different token in `app_colors.dart` (affects one meaning).
 
 ## Key decisions
 
@@ -108,8 +150,8 @@ that touches `data`, through a provider override.
 - Opening attachment links in a browser: the attachment chip copies the link,
   to avoid adding `url_launcher` for a mock URL.
 - An in-app light/dark switch: the app follows the phone setting.
-- Widget tests for the full screen (there are unit tests for the controller and
-  one widget test for the skeleton).
+- Widget tests for the full screen (there are unit tests for the controller
+  and the design system, and one widget test for the skeleton).
 
 ## With more time
 

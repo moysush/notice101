@@ -1,5 +1,5 @@
-import 'package:notice101/features/notices/domain/notice.dart';
-import 'package:notice101/features/notices/presentation/notices_controller.dart';
+import 'package:notice101/features/notices/domain/entities/notice.dart';
+import 'package:notice101/features/notices/presentation/controllers/notices_controller.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'notices_view_providers.g.dart';

@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:notice101/features/notices/domain/notice.dart';
+import 'package:notice101/features/notices/domain/entities/localized_text.dart';
+import 'package:notice101/features/notices/domain/entities/notice.dart';
+import 'package:notice101/features/notices/domain/entities/notice_feed.dart';
 
 part 'notice_dto.freezed.dart';
 part 'notice_dto.g.dart';

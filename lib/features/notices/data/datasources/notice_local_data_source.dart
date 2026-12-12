@@ -2,8 +2,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Saves the IDs of read notices on the device, so read state survives
 /// an app restart.
-class NoticeLocalSource {
-  NoticeLocalSource(this._prefs);
+class NoticeLocalDataSource {
+  NoticeLocalDataSource(this._prefs);
 
   static const _key = 'read_notice_ids';
 

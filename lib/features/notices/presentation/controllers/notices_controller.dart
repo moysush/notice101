@@ -1,12 +1,12 @@
-import 'package:notice101/features/notices/domain/notice.dart';
-import 'package:notice101/features/notices/domain/notice_repository.dart';
+import 'package:notice101/features/notices/domain/entities/notice_feed.dart';
+import 'package:notice101/features/notices/presentation/providers/notice_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'notices_controller.g.dart';
 
 /// Holds the notice list and handles every change to read state.
 ///
-/// Saves are optimistic: the list changes first, then the save runs.
+/// Saves are optimistic: the list changes first, then the use case runs.
 /// If the save fails, only the notices this call changed are rolled back.
 @riverpod
 class NoticesController extends _$NoticesController {
@@ -14,11 +14,10 @@ class NoticesController extends _$NoticesController {
   final Set<String> _savingIds = {};
   bool _savingAll = false;
 
-  NoticeRepository get _repository => ref.read(noticeRepositoryProvider);
-
   @override
   Future<NoticeFeed> build() {
-    return ref.watch(noticeRepositoryProvider).fetchNotices();
+    final getNotices = ref.watch(getNoticesProvider);
+    return getNotices();
   }
 
   /// Marks one notice as read. Returns false only when the save failed
@@ -29,10 +28,11 @@ class NoticesController extends _$NoticesController {
     final notice = feed.notices.where((n) => n.id == id).firstOrNull;
     if (notice == null || notice.isRead) return true;
 
+    final markNoticeRead = ref.read(markNoticeReadProvider);
     _savingIds.add(id);
     _setRead({id}, isRead: true); // 1. optimistic: badge counts down now
     try {
-      await _repository.markRead(id); // 2. save
+      await markNoticeRead(id); // 2. save
       // Applied again in case a pull-to-refresh finished during the save.
       _setRead({id}, isRead: true);
       return true;
@@ -55,10 +55,11 @@ class NoticesController extends _$NoticesController {
     };
     if (unreadIds.isEmpty) return true;
 
+    final markAllNoticesRead = ref.read(markAllNoticesReadProvider);
     _savingAll = true;
     _setRead(unreadIds, isRead: true);
     try {
-      await _repository.markAllRead(unreadIds.toList());
+      await markAllNoticesRead(unreadIds.toList());
       _setRead(unreadIds, isRead: true);
       return true;
     } catch (_) {

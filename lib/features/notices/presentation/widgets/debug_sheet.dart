@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:notice101/app/theme/app_theme.dart';
 import 'package:notice101/core/debug/debug_flags.dart';
-import 'package:notice101/features/notices/presentation/notices_controller.dart';
+import 'package:notice101/core/design_system/design_system.dart';
+import 'package:notice101/features/notices/presentation/controllers/notices_controller.dart';
 
 /// Debug-only sheet (opened from the bug icon) to show the error, empty
 /// and rollback states without editing code.
@@ -14,6 +14,7 @@ class DebugSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final flags = ref.watch(debugFlagsProvider);
     final spacing = context.spacing;
+    final textStyles = context.textStyles;
 
     return SafeArea(
       child: ListenableBuilder(
@@ -26,7 +27,7 @@ class DebugSheet extends ConsumerWidget {
               padding: EdgeInsets.symmetric(horizontal: spacing.lg),
               child: Text(
                 context.tr('debug.title'),
-                style: context.text.titleMedium,
+                style: textStyles.sectionTitle,
               ),
             ),
             SwitchListTile(
@@ -46,12 +47,7 @@ class DebugSheet extends ConsumerWidget {
             ),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: spacing.lg),
-              child: Text(
-                context.tr('debug.hint'),
-                style: context.text.bodySmall?.copyWith(
-                  color: context.colors.onSurfaceVariant,
-                ),
-              ),
+              child: Text(context.tr('debug.hint'), style: textStyles.caption),
             ),
             Padding(
               padding: EdgeInsets.all(spacing.lg),

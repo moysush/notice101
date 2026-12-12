@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:notice101/app/app.dart';
-import 'package:notice101/features/notices/data/notice_repository_impl.dart';
-import 'package:notice101/features/notices/domain/notice_repository.dart';
+import 'package:notice101/features/notices/data/notice_data_providers.dart';
+import 'package:notice101/features/notices/presentation/providers/notice_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,8 +22,8 @@ Future<void> main() async {
         // so a failed load shows the error state and the user decides to retry.
         retry: (retryCount, error) => null,
         overrides: [
-          // The only place where the data layer is connected to the domain.
-          // Screens only know the abstract NoticeRepository.
+          // Composition root: the only place where the data layer is
+          // connected. Presentation only knows the NoticeRepository interface.
           noticeRepositoryProvider.overrideWith(
             (ref) => ref.watch(noticeRepositoryImplProvider),
           ),

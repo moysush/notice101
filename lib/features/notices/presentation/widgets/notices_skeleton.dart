@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:notice101/app/theme/app_theme.dart';
+import 'package:notice101/core/design_system/design_system.dart';
 
 /// Grey placeholder rows that gently pulse while notices load.
 class NoticesSkeleton extends StatefulWidget {
@@ -19,15 +19,19 @@ class NoticesSkeleton extends StatefulWidget {
 
 class _NoticesSkeletonState extends State<NoticesSkeleton>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  )..repeat(reverse: true);
+  late final AnimationController _pulse = AnimationController(vsync: this);
 
-  late final Animation<double> _opacity = Tween<double>(
-    begin: 0.45,
-    end: 1,
-  ).animate(_pulse);
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The pulse speed comes from the theme, which is only readable here.
+    final duration = context.motion.pulse;
+    if (_pulse.duration != duration) {
+      _pulse
+        ..duration = duration
+        ..repeat(reverse: true);
+    }
+  }
 
   @override
   void dispose() {
@@ -38,12 +42,17 @@ class _NoticesSkeletonState extends State<NoticesSkeleton>
   @override
   Widget build(BuildContext context) {
     final spacing = context.spacing;
+    final opacity = context.opacity;
+
     return Semantics(
       label: widget.semanticLabel,
       liveRegion: true,
       child: ExcludeSemantics(
         child: FadeTransition(
-          opacity: _opacity,
+          opacity: Tween<double>(
+            begin: opacity.skeletonDim,
+            end: opacity.full,
+          ).animate(_pulse),
           child: ListView.separated(
             physics: const NeverScrollableScrollPhysics(),
             padding: EdgeInsets.all(spacing.lg),
@@ -63,21 +72,29 @@ class NoticeSkeletonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spacing = context.spacing;
-    final color = context.colors.surfaceContainerHighest;
+    final sizes = context.sizes;
+    final radius = context.radius;
 
     return Row(
       children: [
-        _Block(width: 48, height: 48, radius: spacing.radius, color: color),
+        _Block(
+          width: sizes.skeletonAvatar,
+          height: sizes.skeletonAvatar,
+          radius: radius.md,
+        ),
         SizedBox(width: spacing.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Block(height: 12, radius: spacing.xs, color: color),
+              _Block(height: sizes.skeletonLine, radius: radius.xs),
               SizedBox(height: spacing.sm),
               FractionallySizedBox(
-                widthFactor: 0.6,
-                child: _Block(height: 10, radius: spacing.xs, color: color),
+                widthFactor: sizes.skeletonLineShortFactor,
+                child: _Block(
+                  height: sizes.skeletonLineShort,
+                  radius: radius.xs,
+                ),
               ),
             ],
           ),
@@ -88,17 +105,11 @@ class NoticeSkeletonRow extends StatelessWidget {
 }
 
 class _Block extends StatelessWidget {
-  const _Block({
-    required this.height,
-    required this.radius,
-    required this.color,
-    this.width,
-  });
+  const _Block({required this.height, required this.radius, this.width});
 
   final double? width;
   final double height;
   final double radius;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +117,7 @@ class _Block extends StatelessWidget {
       width: width ?? double.infinity,
       height: height,
       decoration: BoxDecoration(
-        color: color,
+        color: context.colors.skeleton,
         borderRadius: BorderRadius.circular(radius),
       ),
     );

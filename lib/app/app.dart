@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:notice101/app/router.dart';
-import 'package:notice101/app/theme/app_theme.dart';
+import 'package:notice101/core/design_system/design_system.dart';
 
 class NoticeApp extends ConsumerWidget {
   const NoticeApp({super.key});

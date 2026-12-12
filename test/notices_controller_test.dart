@@ -2,9 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:notice101/features/notices/domain/notice.dart';
-import 'package:notice101/features/notices/domain/notice_repository.dart';
-import 'package:notice101/features/notices/presentation/notices_controller.dart';
+import 'package:notice101/features/notices/domain/entities/localized_text.dart';
+import 'package:notice101/features/notices/domain/entities/notice.dart';
+import 'package:notice101/features/notices/domain/entities/notice_feed.dart';
+import 'package:notice101/features/notices/domain/failures/notice_failure.dart';
+import 'package:notice101/features/notices/domain/repositories/notice_repository.dart';
+import 'package:notice101/features/notices/presentation/controllers/notices_controller.dart';
+import 'package:notice101/features/notices/presentation/providers/notice_providers.dart';
 
 Notice _notice(String id, {bool isRead = false}) {
   return Notice(

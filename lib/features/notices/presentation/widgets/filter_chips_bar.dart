@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:notice101/app/theme/app_theme.dart';
-import 'package:notice101/features/notices/presentation/formatters.dart';
-import 'package:notice101/features/notices/presentation/notices_view_providers.dart';
+import 'package:notice101/core/design_system/design_system.dart';
+import 'package:notice101/features/notices/presentation/controllers/notices_view_providers.dart';
+import 'package:notice101/features/notices/presentation/utils/notice_formatters.dart';
 
 /// All · Unread (count) · Exams · Classes · General
 class FilterChipsBar extends ConsumerWidget {
@@ -57,19 +57,22 @@ class _FilterChip extends StatelessWidget {
         children: [
           Text(context.tr(filter.labelKey)),
           if (count > 0) ...[
-            SizedBox(width: context.spacing.xs + 2),
-            _CountBadge(count: count, onPrimary: isSelected),
+            SizedBox(width: context.spacing.xs),
+            _CountBadge(count: count, onBrand: isSelected),
           ],
         ],
       ),
-      labelStyle: context.text.labelLarge?.copyWith(
-        color: isSelected ? colors.onPrimary : colors.onSurface,
+      labelStyle: context.textStyles.chipLabel.copyWith(
+        color: isSelected ? colors.onBrand : colors.textPrimary,
       ),
       selected: isSelected,
       showCheckmark: false,
-      selectedColor: colors.primary,
+      selectedColor: colors.brand,
+      backgroundColor: colors.surface,
       shape: const StadiumBorder(),
-      side: BorderSide(color: isSelected ? colors.primary : colors.outline),
+      side: BorderSide(
+        color: isSelected ? colors.brand : colors.borderStrong,
+      ),
       onSelected: (_) => onSelected(),
     );
   }
@@ -77,37 +80,35 @@ class _FilterChip extends StatelessWidget {
 
 /// The unread badge. It counts down the moment a notice is opened.
 class _CountBadge extends StatelessWidget {
-  const _CountBadge({required this.count, required this.onPrimary});
+  const _CountBadge({required this.count, required this.onBrand});
 
   final int count;
 
-  /// True when drawn on a selected (filled) chip, so colours flip.
-  final bool onPrimary;
+  /// True when drawn on a selected (brand-filled) chip, so colours flip.
+  final bool onBrand;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final spacing = context.spacing;
-    final locale = context.locale.toString();
-    final number = formatCount(count, locale);
+    final number = formatCount(count, context.locale.toString());
 
     return Semantics(
       label: context.tr('notices.unreadCount', namedArgs: {'n': number}),
       child: ExcludeSemantics(
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal: spacing.sm - 2,
-            vertical: spacing.xs / 2,
+            horizontal: spacing.sm,
+            vertical: spacing.xxs,
           ),
           decoration: BoxDecoration(
-            color: onPrimary ? colors.onPrimary : colors.primary,
-            borderRadius: BorderRadius.circular(spacing.lg),
+            color: onBrand ? colors.onBrand : colors.brand,
+            borderRadius: BorderRadius.circular(context.radius.pill),
           ),
           child: Text(
             number,
-            style: context.text.labelSmall?.copyWith(
-              color: onPrimary ? colors.primary : colors.onPrimary,
-              fontWeight: FontWeight.w700,
+            style: context.textStyles.badge.copyWith(
+              color: onBrand ? colors.brand : colors.onBrand,
             ),
           ),
         ),

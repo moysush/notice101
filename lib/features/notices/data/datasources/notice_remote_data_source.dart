@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
-import 'package:notice101/features/notices/data/notice_dto.dart';
+import 'package:notice101/features/notices/data/models/notice_dto.dart';
 
 /// Talks HTTP (through Dio). Knows nothing about local storage.
-class NoticeRemoteSource {
-  const NoticeRemoteSource(this._dio);
+class NoticeRemoteDataSource {
+  const NoticeRemoteDataSource(this._dio);
 
   final Dio _dio;
 

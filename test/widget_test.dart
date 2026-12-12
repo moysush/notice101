@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:notice101/app/theme/app_theme.dart';
+import 'package:notice101/core/design_system/design_system.dart';
 import 'package:notice101/features/notices/presentation/widgets/notices_skeleton.dart';
 
 void main() {
