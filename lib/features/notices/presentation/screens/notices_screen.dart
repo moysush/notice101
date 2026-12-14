@@ -230,7 +230,8 @@ Future<void> _refresh(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
   final message = context.tr('error.refreshFailed');
   try {
-    await ref.refresh(noticesControllerProvider.future);
+    ref.invalidate(noticesControllerProvider);
+    await ref.read(noticesControllerProvider.future);
   } catch (_) {
     messenger
       ..hideCurrentSnackBar()

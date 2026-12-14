@@ -43,9 +43,7 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
         fontWeight: FontWeightTokens.bold,
         color: colors.brand,
       ),
-      chipLabel: base.labelLarge!.copyWith(
-        fontWeight: FontWeightTokens.medium,
-      ),
+      chipLabel: base.labelLarge!.copyWith(fontWeight: FontWeightTokens.medium),
       badge: base.labelSmall!.copyWith(fontWeight: FontWeightTokens.bold),
       stateTitle: base.titleMedium!.copyWith(
         fontWeight: FontWeightTokens.bold,

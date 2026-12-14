@@ -8,11 +8,7 @@ import 'package:notice101/features/notices/domain/repositories/notice_repository
 /// Combines the remote API and local storage, and turns every technical
 /// error into a [NoticeFailure].
 class NoticeRepositoryImpl implements NoticeRepository {
-  NoticeRepositoryImpl({
-    required NoticeRemoteDataSource remote,
-    required NoticeLocalDataSource local,
-  }) : _remote = remote,
-       _local = local;
+  NoticeRepositoryImpl(this._remote, this._local);
 
   final NoticeRemoteDataSource _remote;
   final NoticeLocalDataSource _local;

@@ -14,16 +14,12 @@ import 'package:notice101/core/network/internet_checker.dart';
 /// | GET  /notices               | { server_time, notices: [...] }  |
 /// | GET  /notices?filter=unread | same shape, unread only          |
 /// | POST /notices/{id}/read     | { id, is_read: true }            |
-/// | POST /notices/read-all      | { updated: <count> }             |
+/// | POST /notices/read-all      | { updated: `count` }              |
 ///
 /// Read flags live in memory here, so after a successful save the next GET
 /// returns the new state (until the app restarts).
 class MockNoticeAdapter implements HttpClientAdapter {
-  MockNoticeAdapter({
-    required DebugFlags flags,
-    required InternetChecker internet,
-  }) : _flags = flags,
-       _internet = internet;
+  MockNoticeAdapter(this._flags, this._internet);
 
   /// The brief asks for 5 seconds so the skeleton is easy to see.
   /// Change this one value to make loading faster.

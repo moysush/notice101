@@ -70,9 +70,7 @@ class _FilterChip extends StatelessWidget {
       selectedColor: colors.brand,
       backgroundColor: colors.surface,
       shape: const StadiumBorder(),
-      side: BorderSide(
-        color: isSelected ? colors.brand : colors.borderStrong,
-      ),
+      side: BorderSide(color: isSelected ? colors.brand : colors.borderStrong),
       onSelected: (_) => onSelected(),
     );
   }

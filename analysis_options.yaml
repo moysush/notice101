@@ -4,8 +4,15 @@ analyzer:
   exclude:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
+    - build/**
+    - android/**
+    - ios/**
   errors:
     invalid_annotation_target: ignore
+    # Flutter 3.50 deprecates flutter/material.dart in favour of a
+    # material_ui package that is not published yet. Keep the import so the
+    # app still builds on older stable SDKs.
+    deprecated_member_use: ignore
 
 linter:
   rules:

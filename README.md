@@ -6,27 +6,25 @@ kindly with a Retry snackbar. English and Bangla, light and dark mode.
 
 ## How to run
 
-You need the latest stable Flutter (Dart 3.8 or newer).
+You need Flutter 3.44 or newer (Dart 3.12 or newer). Built and tested
+with Flutter 3.50.3 / Dart 3.14.3.
 
 ```bash
-# 1. Add the platform folders (android/, ios/). Existing files are kept.
-flutter create . --project-name notice101 --platforms android,ios
-
-# 2. Packages and generated code (*.g.dart, *.freezed.dart)
+# 1. Packages and generated code (*.g.dart, *.freezed.dart)
+#    The platform folders (android/, ios/) are already committed.
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 
-# 3. Check and run
+# 2. Check and run
 dart format .
 flutter analyze
 flutter test
 flutter run
 ```
 
-> Android release builds: add
-> `<uses-permission android:name="android.permission.INTERNET"/>` to
-> `android/app/src/main/AndroidManifest.xml`. Debug builds already have it.
-> The app needs it for the "turn off the internet" check below.
+> The INTERNET permission is already in `android/app/src/main/AndroidManifest.xml`
+> (release builds need it; debug builds add it themselves). The app needs it for
+> the "turn off the internet" check below.
 
 ## Seeing every state
 
@@ -168,7 +166,7 @@ All prompts, one by one: [AI_PROMPTS.md](AI_PROMPTS.md).
 
 ## Deliverables checklist
 
-- [ ] At least 3 meaningful commits
-- [ ] `flutter analyze` clean, `dart format .` applied
+- [x] At least 3 meaningful commits
+- [x] `flutter analyze` clean, `dart format .` applied
 - [ ] Screenshots of every screen on one phone (`docs/screenshots/`)
 - [ ] 30-second screen recording

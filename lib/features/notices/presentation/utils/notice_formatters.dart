@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 
 /// Same shape as easy_localization's `context.tr`, so callers can pass it in.
-typedef Translate = String Function(String key, {Map<String, String>? namedArgs});
+typedef Translate =
+    String Function(String key, {Map<String, String>? namedArgs});
 
 /// "Just now", "5 min ago", "2 h ago", "Yesterday", "Mon", "Dec 4".
 ///
@@ -22,9 +23,9 @@ String formatNoticeTime({
     );
   }
 
-  final days = DateUtils.dateOnly(now)
-      .difference(DateUtils.dateOnly(published))
-      .inDays;
+  final days = DateUtils.dateOnly(
+    now,
+  ).difference(DateUtils.dateOnly(published)).inDays;
   if (days == 0) {
     return tr(
       'time.hoursAgo',

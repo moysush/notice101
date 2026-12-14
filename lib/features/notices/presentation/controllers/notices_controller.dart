@@ -74,8 +74,10 @@ class NoticesController extends _$NoticesController {
   /// Debug helper: forget the current list and load again, so the
   /// skeleton -> data / empty / error flow can be shown on demand.
   void reloadFromScratch() {
-    state = const AsyncLoading();
+    // Drop the current value first, then reload: the screen keeps showing
+    // data whenever it has some, so clearing it is what reveals the skeleton.
     ref.invalidateSelf();
+    state = const AsyncLoading();
   }
 
   void _setRead(Set<String> ids, {required bool isRead}) {

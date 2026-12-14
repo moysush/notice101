@@ -17,8 +17,8 @@ part 'notice_data_providers.g.dart';
 Dio noticeDio(Ref ref) {
   final dio = Dio(BaseOptions(baseUrl: 'https://mock.notice101.api'))
     ..httpClientAdapter = MockNoticeAdapter(
-      flags: ref.watch(debugFlagsProvider),
-      internet: const InternetChecker(),
+      ref.watch(debugFlagsProvider),
+      const InternetChecker(),
     );
   ref.onDispose(dio.close);
   return dio;
@@ -29,7 +29,7 @@ Dio noticeDio(Ref ref) {
 @Riverpod(keepAlive: true)
 NoticeRepository noticeRepositoryImpl(Ref ref) {
   return NoticeRepositoryImpl(
-    remote: NoticeRemoteDataSource(ref.watch(noticeDioProvider)),
-    local: NoticeLocalDataSource(SharedPreferencesAsync()),
+    NoticeRemoteDataSource(ref.watch(noticeDioProvider)),
+    NoticeLocalDataSource(SharedPreferencesAsync()),
   );
 }
