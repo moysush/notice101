@@ -82,8 +82,8 @@ Uncommitted: `android/`, `ios/`, `.metadata`, generated `*.g.dart` /
 
 1. ~~Install Flutter, generate, analyze, test~~ — done.
 2. ~~INTERNET permission~~ — done in the main manifest.
-3. **Screenshots** of every screen on one phone → `docs/screenshots/`.
-   Emulator shots exist in `/tmp/opencode/shots/` but the brief asks for a phone.
+3. ~~Screenshots of every screen~~ — done in `docs/screenshots/`, taken on the
+   Pixel-class emulator (API 37) since no phone was attached.
 4. **30-second screen recording.** Use the README's "Seeing every state" table
    as the script.
 5. **Commit** generated files (`*.g.dart`, `*.freezed.dart`), `android/`,

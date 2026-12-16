@@ -168,5 +168,6 @@ All prompts, one by one: [AI_PROMPTS.md](AI_PROMPTS.md).
 
 - [x] At least 3 meaningful commits
 - [x] `flutter analyze` clean, `dart format .` applied
-- [ ] Screenshots of every screen on one phone (`docs/screenshots/`)
+- [x] Screenshots of every screen (`docs/screenshots/`) — taken on a Pixel-class
+      Android emulator (API 37), not a handset
 - [ ] 30-second screen recording
