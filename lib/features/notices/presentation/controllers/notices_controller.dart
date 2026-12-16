@@ -14,6 +14,11 @@ class NoticesController extends _$NoticesController {
   final Set<String> _savingIds = {};
   bool _savingAll = false;
 
+  /// True until a debug "Reload now" finishes. Riverpod keeps the previous
+  /// value on every loading state, so the screen needs this to show the
+  /// skeleton instead of the old list.
+  bool hardReloading = false;
+
   @override
   Future<NoticeFeed> build() {
     final getNotices = ref.watch(getNoticesProvider);
@@ -73,11 +78,16 @@ class NoticesController extends _$NoticesController {
 
   /// Debug helper: forget the current list and load again, so the
   /// skeleton -> data / empty / error flow can be shown on demand.
-  void reloadFromScratch() {
-    // Drop the current value first, then reload: the screen keeps showing
-    // data whenever it has some, so clearing it is what reveals the skeleton.
-    ref.invalidateSelf();
+  Future<void> reloadFromScratch() async {
+    // Invalidating keeps the previous value, and the screen prefers data over
+    // the loading state, so load by hand and let `hardReloading` hide the list.
+    hardReloading = true;
     state = const AsyncLoading();
+    final getNotices = ref.read(getNoticesProvider);
+    final result = await AsyncValue.guard(getNotices.call);
+    if (!ref.mounted) return;
+    hardReloading = false;
+    state = result;
   }
 
   void _setRead(Set<String> ids, {required bool isRead}) {

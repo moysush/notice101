@@ -21,7 +21,10 @@ class NoticesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notices = ref.watch(noticesControllerProvider);
-    final feed = notices.value;
+    final hardLoading =
+        notices.isLoading &&
+        ref.read(noticesControllerProvider.notifier).hardReloading;
+    final feed = hardLoading ? null : notices.value;
     final hasNotices = feed?.notices.isNotEmpty ?? false;
 
     final Widget body;
