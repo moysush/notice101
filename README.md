@@ -170,4 +170,5 @@ All prompts, one by one: [AI_PROMPTS.md](AI_PROMPTS.md).
 - [x] `flutter analyze` clean, `dart format .` applied
 - [x] Screenshots of every screen (`docs/screenshots/`) — taken on a Pixel-class
       Android emulator (API 37), not a handset
-- [ ] 30-second screen recording
+- [x] Screen recording (`docs/demo.mp4`) — 34 s on the same emulator: list,
+      open in place, filter, offline error + Retry, Bangla, dark
