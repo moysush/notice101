@@ -1,109 +1,145 @@
-# AI usage log
+# AI Usage Log
 
-Two tools, one repo. Claude Code drafted the app from the brief. OpenCode
-(no Flutter on the machine at first) installed the SDK, fixed what broke, and
-ran the app on a device. I reviewed every change and ran the checks myself.
+## Overview
 
-Each entry lists the prompt as I sent it, what came back, and what I decided.
-Prompts 1–3 are the whole Claude Code session. Prompts 4–6 are the later
-OpenCode session, where most of the verification happened.
+I used two AI coding tools during this project:
 
-## Claude Code: design and first draft
+- **Claude Code:** Analysed the assessment, helped plan the architecture, and generated the initial implementation.
+- **OpenCode:** Helped set up Flutter, run the application, fix issues, and prepare the screenshots and demo recording.
 
-### 1. Analyse the brief
+I reviewed the generated code and tested the application myself. Below is a summary of the prompts I used and how AI assisted with the development.
 
+## 1. Claude Code
+
+### Prompt 1: Analyse the assessment
+
+**Prompt:**
 > (Attached: Assessment Brief.pdf)
-> can you analyze this properly? and give me short feedback
+>
+> Can you analyze this document properly? And give me a short feedback.
 
-Back: what the brief tests, gaps in it (5 s vs 0.5 s delay, 5 of 12 notices
-given, time-only `published_at`, "turn off the internet" against a local mock,
-no unread badge in the wireframes), edge cases, and a priority order.
+**Result:**
 
-My call: took the gaps in writing before coding. The loading delay stays a
-single constant so it is easy to change.
+Claude Code identified the main requirements, potential ambiguities, edge cases, and implementation priorities. It also pointed out inconsistencies in the brief, such as the loading delay and the number of provided mock notices.
 
-### 2. Plan the structure
+**My decision:**
 
-> yes please
+I used the analysis to understand the requirements and plan the implementation before starting development.
 
-Back: feature folders (`data` / `domain` / `presentation`), the repository
-interface, a controller with optimistic update and rollback, and derived
-`unreadCount` / `visibleNotices` providers.
+### Prompt 2: Plan the architecture
 
-My call: accepted, and added one rule to review against: presentation never
-imports `data/`, so a real API can replace the mock without touching the UI.
+**Prompt:**
+> Yes please.
 
-### 3. Build it
+**Result:**
 
-> yes go
+Claude Code suggested a feature-based structure with `data`, `domain`, and `presentation` layers. It also proposed using a repository, Riverpod providers, and a controller for optimistic updates and rollback.
 
-Back: source, mock data (12 notices, EN + BN), translations, theme, tests and
-the README. Flutter was not installed, so the agent wrote code without running
-anything.
+**My decision:**
 
-My call: nothing counted as done until it ran. That is what the next section
-is for.
+I followed the proposed structure and made sure the presentation layer did not directly depend on the data layer.
 
-## OpenCode: install, run, fix
+### Prompt 3: Initial implementation
 
-### 4. Get it to run
+**Prompt:**
+> Yes go.
 
-> how do i run the app on emulator?
+**Result:**
 
-Back: launched the Android emulator, built the debug APK, and found a real
-gap: the app had no `INTERNET` permission, so every request would fail on a
-device even though the code was correct.
+Claude Code generated the initial project, including the notice UI, mock data, localization, theme, state management, tests, and README.
 
-My call: added the permission and the "Notice 101" label to the manifest.
-Debug APK only; no release build for an assessment.
+Flutter was not installed at the time, so the generated code had not been tested on an emulator.
 
-### 5. Fix what the device exposed
+**My decision:**
 
-> it is not running the app
+I moved on to setting up Flutter and running the application before considering the implementation complete.
 
-Back: the screen showed stale data where it should show the skeleton. Cause:
-Riverpod keeps the previous value through `AsyncLoading`, so the debug reload
-never cleared the list. The agent first "fixed" it with `invalidateSelf`,
-which keeps that value, so the bug survived one attempt. The working fix
-loads by hand and hides the list behind a `hardReloading` flag.
+## 2. OpenCode
 
-My call: kept the fix and the reasoning comment in `notices_controller.dart`.
-I re-ran the debug sheet on the emulator to confirm the skeleton actually
-appears before trusting it.
+### Prompt 4: Run the application
 
-### 6. Package the deliverables
+**Prompt:**
+> How do I run the app on emulator?
 
+**Result:**
+
+OpenCode helped install Flutter, configure the environment, launch the Android emulator, and build the application.
+
+During this process, it also identified a missing `INTERNET` permission in the Android manifest.
+
+**My decision:**
+
+I added the missing permission and the application label to the manifest.
+
+### Prompt 5: Fix the loading issue
+
+**Prompt:**
+> It is not running the app.
+
+**Result:**
+
+While testing on the emulator, I noticed that previously loaded notices remained visible instead of skeleton placeholders.
+
+OpenCode investigated the issue. Its first suggested fix using `invalidateSelf` did not solve the problem. A subsequent fix introduced a `hardReloading` flag to handle full reloads correctly.
+
+**My decision:**
+
+I kept the revised solution and tested it again on the emulator to confirm that the skeleton loading state appeared correctly.
+
+### Prompt 6: Prepare the deliverables
+
+**Prompt:**
 > 1 & 2
 
-Back: committed the fix, copied 9 screenshots into `docs/screenshots/`.
+**Result:**
 
-> go with the record
+OpenCode committed the latest changes and prepared nine screenshots in `docs/screenshots/` by running the app in the emulator.
 
-Back: a scripted 34 s `adb screenrecord` run: list, open in place, filter,
-offline error and Retry, Bangla, dark mode. Saved as `docs/demo.mp4`.
+### Prompt 7: Record a demo
 
-My call: emulator only, no phone was attached. The README says so instead of
-implying a handset.
+**Prompt:**
+> Go with the recording.
 
-## What the AI got wrong
+**Result:**
 
-1. **A "fix" that was not one.** `invalidateSelf` kept the old value, so the
-   skeleton never showed. Verified on the device, not by reading the diff.
-2. **Trusting the mock's fail switch.** A failed reload still showed the old
-   list, because `AsyncError` carries the previous value by design (a refresh
-   keeps data and explains itself). That is right for pull-to-refresh, but it
-   meant the error screen could only be proven with real airplane mode.
-3. **Suppressing a warning.** Flutter 3.50 deprecates `flutter/material.dart`
-   for an unpublished package. I suppressed `deprecated_member_use` with a
-   comment rather than migrate the whole app to something not on pub.dev yet.
+OpenCode used ADB to record a 34-second demonstration covering the main application features, including notice interactions, filtering, error handling, localization, and dark mode.
 
-## Checks I ran myself
+The recording was saved as `docs/demo.mp4`.
 
-- `flutter analyze` clean, `dart format .` applied, 9/9 tests pass.
-- Every state on the emulator: skeleton, list, open in place with the badge
-  counting down, filters, Bangla, dark, offline error + Retry, save-failure
-  rollback + Retry snackbar, mark all read, caught up, empty, and read state
-  after a restart.
-- 9 screenshots in `docs/screenshots/` and a 34 s recording in `docs/demo.mp4`.
-- Commits authored per command, no `Co-Authored-By`, generated code committed
-  so a reviewer can clone and run.
+**My decision:**
+
+I used the emulator for the recording.
+
+## 3. Issues Encountered
+
+A few things required additional investigation during development:
+
+- **Loading state:** The first suggested fix did not remove previously loaded data. I kept the revised solution after testing it on the emulator.
+- **Error handling:** A failed reload could retain old data. I tested the error screen separately using the emulator's offline mode.
+- **Flutter deprecation warning:** A warning appeared during development. I kept a local suppression with an explanatory comment rather than migrating to an unpublished package.
+
+These issues reminded me to verify AI-generated solutions instead of assuming they work.
+
+## 4. Final Verification
+
+I ran the following checks before preparing the project:
+
+- `flutter analyze` — clean.
+- `dart format .` — applied.
+- Automated tests — 9/9 passing.
+- Verified loading, empty, and error states.
+- Tested notice expansion and optimistic mark-as-read.
+- Tested unread count and filtering.
+- Tested mark all as read and failed-save rollback.
+- Tested Retry, English and Bangla, and light and dark themes.
+- Verified read-state persistence after restarting the application.
+
+The project also includes nine screenshots and a 34-second emulator recording.
+
+## 5. Reflection
+
+AI helped me speed up the initial implementation and resolve several development issues. However, not every suggested solution worked on the first attempt.
+
+Testing on the emulator helped me identify problems that were not obvious from the generated code alone.
+
+The experience reinforced the importance of understanding the code, reviewing AI suggestions, and verifying functionality before considering a task complete.
