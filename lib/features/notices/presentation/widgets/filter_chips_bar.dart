@@ -66,11 +66,6 @@ class _FilterChip extends StatelessWidget {
       labelStyle: context.textStyles.chipLabel.copyWith(
         color: isSelected ? colors.onBrand : colors.textPrimary,
       ),
-      padding: EdgeInsets.symmetric(
-        horizontal: context.spacing.md,
-        vertical: context.spacing.sm,
-      ),
-      labelPadding: EdgeInsets.zero,
       selected: isSelected,
       showCheckmark: false,
       selectedColor: colors.brand,

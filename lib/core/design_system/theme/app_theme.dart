@@ -44,10 +44,38 @@ abstract final class AppTheme {
       fontFamilyFallback: const ['HindSiliguri'],
     );
     final textStyles = AppTextStyles.from(base.textTheme, colors);
+    final controlHeight = metrics.size.controlHeight;
 
     return base.copyWith(
       scaffoldBackgroundColor: colors.surface,
       extensions: [colors, textStyles, metrics],
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors.surface,
+        modalBackgroundColor: colors.surface,
+        surfaceTintColor: ColorTokens.transparent,
+      ),
+      chipTheme: ChipThemeData(
+        labelPadding: EdgeInsets.symmetric(vertical: metrics.spacing.xs),
+        padding: EdgeInsets.symmetric(horizontal: metrics.spacing.md),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: WidgetStatePropertyAll(Size(0, controlHeight)),
+          padding: WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: metrics.spacing.xl),
+          ),
+          tapTargetSize: MaterialTapTargetSize.padded,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: WidgetStatePropertyAll(Size(0, controlHeight)),
+          padding: WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: metrics.spacing.md),
+          ),
+          tapTargetSize: MaterialTapTargetSize.padded,
+        ),
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: colors.surface,
         foregroundColor: colors.textPrimary,

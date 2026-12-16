@@ -36,6 +36,7 @@ class AppMetrics extends ThemeExtension<AppMetrics> {
       iconMd: SizeTokens.size22,
       iconLg: SizeTokens.size32,
       iconTile: SizeTokens.size40,
+      controlHeight: SizeTokens.size40,
       skeletonAvatar: SizeTokens.size48,
       skeletonLine: SizeTokens.size12,
       skeletonLineShort: SizeTokens.size10,
@@ -46,6 +47,8 @@ class AppMetrics extends ThemeExtension<AppMetrics> {
       fast: DurationTokens.ms200,
       pulse: DurationTokens.ms900,
       curve: CurveTokens.easeOut,
+      snackbar: DurationTokens.s4,
+      snackbarRetry: DurationTokens.s6,
     ),
     opacity: AppOpacity(
       full: OpacityTokens.opacity100,
@@ -135,6 +138,7 @@ class AppSizes {
     required this.iconMd,
     required this.iconLg,
     required this.iconTile,
+    required this.controlHeight,
     required this.skeletonAvatar,
     required this.skeletonLine,
     required this.skeletonLineShort,
@@ -150,6 +154,9 @@ class AppSizes {
 
   /// The square behind a card's category icon.
   final double iconTile;
+
+  /// Same visual height for buttons and chips; Material pads taps to 48.
+  final double controlHeight;
   final double skeletonAvatar;
   final double skeletonLine;
   final double skeletonLineShort;
@@ -167,6 +174,8 @@ class AppMotion {
     required this.fast,
     required this.pulse,
     required this.curve,
+    required this.snackbar,
+    required this.snackbarRetry,
   });
 
   /// Expand/collapse, fade of read cards.
@@ -175,6 +184,12 @@ class AppMotion {
   /// One beat of the skeleton pulse.
   final Duration pulse;
   final Curve curve;
+
+  /// Brief success or info feedback.
+  final Duration snackbar;
+
+  /// Longer when the snackbar offers Retry, so there is time to tap it.
+  final Duration snackbarRetry;
 }
 
 @immutable

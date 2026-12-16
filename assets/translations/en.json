@@ -66,5 +66,12 @@
     "forceEmpty": "Return no notices",
     "reload": "Reload now",
     "hint": "Fail switches work once, then turn off. Tap Reload now to see the result."
+  },
+  "theme": {
+    "title": "Theme",
+    "tooltip": "Change theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
   }
 }

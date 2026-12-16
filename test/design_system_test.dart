@@ -19,6 +19,14 @@ void main() {
       expect(theme.colorScheme.error, colors.danger);
       expect(theme.snackBarTheme.backgroundColor, colors.snackbarSurface);
       expect(theme.snackBarTheme.actionTextColor, colors.snackbarAction);
+      expect(
+        theme.extension<AppMetrics>()!.motion.snackbar,
+        const Duration(seconds: 4),
+      );
+      expect(
+        theme.extension<AppMetrics>()!.motion.snackbarRetry,
+        const Duration(seconds: 6),
+      );
     });
 
     test('$name theme uses Inter with Hind Siliguri for Bangla', () {

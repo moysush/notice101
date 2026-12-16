@@ -153,6 +153,77 @@ I checked both themes and both languages on the emulator. I kept the same
 colours, card shape and screen layout, and added two small theme tests
 (fonts and snackbar roles), bringing the suite to 13 tests.
 
+### Prompt 10: Button heights
+
+**Prompt:**
+
+> Also the buttons aren't using the same heights, is that intended?
+
+**Result:**
+
+OpenCode added one `controlHeight` design token and wired button and chip
+themes to it, keeping 48dp padded touch targets. Filled buttons, text buttons
+and both chip types now share the same visual height.
+
+**My decision:**
+
+I checked the top bar, filter chips, Retry and attachment chip on the emulator
+in light and dark mode.
+
+### Prompt 11: Theme selector
+
+**Prompt:**
+
+> Add a lightweight theme selector to the existing Settings (gear) button. Show a bottom sheet with System (default), Light and Dark. System follows the Android device theme, Light and Dark override it, persist the choice with the existing local storage approach, apply changes immediately, and keep the sheet consistent in both themes.
+
+**Result:**
+
+OpenCode added a gear button in the top bar that opens a Theme bottom sheet
+with three radio options. `ThemeModeController` (Riverpod codegen) saves the
+choice with `SharedPreferencesAsync`, and `main` loads it before the first
+frame so the saved theme does not flash. Bottom sheets use the theme surface
+instead of the default grey. Added two tests for storage parsing and immediate
+mode changes, bringing the suite to 15 tests.
+
+**My decision:**
+
+I verified System follows Android night mode, Light and Dark override it
+immediately, the choice survives a force-stop restart, and the sheet matches
+the deep teal dark theme and Bangla layout on the emulator.
+
+### Prompt 12: Snackbar timings and README notes
+
+**Prompt:**
+
+> Successfully marked as read: disappear after 3–4 seconds. Save failed (with Retry): stay for 5–6 seconds so users have time to tap Retry. Other temporary feedback: 3–4 seconds. Also add UI/UX polish, colour, icon and header-spacing wishes to the README's "With more time" section.
+
+**Result:**
+
+OpenCode added snackbar duration roles to the design system (4 s for brief feedback and Undo, 6 s for Retry) and applied them to refresh errors, link copied, swipe/undo and all rollback snackbars. Flutter 3.50 keeps snackbars with an action on screen by default (`persist`), so we set `persist: false` to make the timers work. Bangla theme names changed to সিস্টেম / আলো / অন্ধকার, and the README "With more time" list now mentions UI/UX polish, colour combinations, better icons and tighter header action spacing.
+
+**My decision:**
+
+I kept Retry visible longer because it needs a tap, while success and info messages stay short.
+
+### Prompt 13: Final screenshots and recording
+
+**Prompt:**
+
+> Take the new screenshots and video recording now.
+
+**Result:**
+
+OpenCode rebuilt the app and recaptured all screenshots on the emulator,
+including `theme-selector.png`, then recorded a new 36-second demo showing
+notice open, swipe + Undo, the theme sheet, offline error + Retry, Bangla and
+dark mode. The capture also caught that action snackbars stayed on screen
+until tapped; fixed with `persist: false`.
+
+**My decision:**
+
+The screenshots and recording are from the current build on the same emulator,
+not a handset.
+
 ## 3. Issues Encountered
 
 A few things required additional investigation during development:
@@ -169,16 +240,17 @@ I ran the following checks before preparing the project:
 
 - `flutter analyze` — clean.
 - `dart format .` — applied.
-- Automated tests — 13/13 passing.
+- Automated tests — 15/15 passing.
 - Verified loading, empty, and error states.
 - Tested notice expansion and optimistic mark-as-read.
 - Tested swipe to mark read and unread, with Undo and Retry.
 - Tested unread count and filtering.
 - Tested mark all as read and failed-save rollback.
 - Tested Retry, English and Bangla, and light and dark themes.
-- Verified read and unread state persistence after restarting the application.
+- Verified read/unread and theme persistence after restarting the application.
+- Tested the System / Light / Dark theme selector and both bottom sheets.
 
-The project also includes ten screenshots and a 34-second emulator recording.
+The project also includes eleven screenshots and a 36-second emulator recording.
 
 ## 5. Reflection
 

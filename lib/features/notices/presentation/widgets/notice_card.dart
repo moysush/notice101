@@ -265,10 +265,11 @@ class _AttachmentChip extends StatelessWidget {
   Future<void> _copy(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     final message = context.tr('notices.linkCopied');
+    final duration = context.motion.snackbar;
     await Clipboard.setData(ClipboardData(text: link));
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(SnackBar(content: Text(message), duration: duration));
   }
 
   @override

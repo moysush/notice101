@@ -39,6 +39,7 @@ In debug builds, a **bug icon** in the top bar opens the debug switches.
 | Notice opened in place | Tap any card. The unread badge counts down at once. |
 | Save failed (rollback) | Bug icon → **Fail the next save**, then open an unread notice. It becomes unread again and a snackbar offers **Retry**. |
 | Swipe read / unread + Undo | Swipe an unread card right to mark it read, or a read card left to mark it unread. The snackbar offers **Undo**; a failed save rolls back with **Retry**. |
+| Theme selector | Gear icon in the top bar → System / Light / Dark. Applies at once and is remembered after a restart. |
 | "You're all caught up" | Tap **Mark all read**, then the **Unread** chip. |
 | Read state survives restart | Open a notice, fully close the app, start it again. |
 
@@ -151,7 +152,13 @@ Dependencies point inwards: `presentation → domain ← data`.
 - **Riverpod's automatic retry is off** (`ProviderScope(retry: ...)`), so a
   failed load shows the error state and the user decides when to retry.
 - **Unread without colour alone:** a "New" text label, a bold title, a stronger
-  border, and read cards fade to 60% opacity. Screen readers hear "Unread notice".
+  border, and read cards fade to 85% opacity. Screen readers hear "Unread notice".
+- **Theme choice:** a gear button opens a bottom sheet with System / Light /
+  Dark. The choice is saved in `shared_preferences` and loaded before the first
+  frame, so there is no startup flash; System follows the Android theme and
+  Light / Dark override it immediately. See `core/theme/`.
+- **Shared control height:** `sizes.controlHeight` is the visible height for
+  buttons and chips, with Material padding keeping 48dp touch targets.
 - **Language:** a button in the top bar switches between English and Bangla. The
   choice is remembered. Numbers and dates follow the language (৩, সোম).
 
@@ -165,12 +172,14 @@ Dependencies point inwards: `presentation → domain ← data`.
 
 - Opening attachment links in a browser: the attachment chip copies the link,
   to avoid adding `url_launcher` for a mock URL.
-- An in-app light/dark switch: the app follows the phone setting.
 - Widget tests for the full screen (there are unit tests for the controller
   and the design system, and one widget test for the skeleton).
 
 ## With more time
 
+- Work more on UI/UX polish and colour combinations.
+- Use better, more distinctive icons.
+- Reduce the gap between the header actions (language selector, settings, debug and Mark all read).
 - Opening links in a browser.
 - Golden tests for the light and dark themes in both languages.
 - A tablet layout with a wider list.
@@ -189,5 +198,8 @@ How AI was used, prompt by prompt, including what it got wrong:
 - [x] `flutter analyze` clean, `dart format .` applied
 - [x] Screenshots of every screen (`docs/screenshots/`) — taken on a Pixel-class
       Android emulator (API 37), not a handset
-- [x] Screen recording (`docs/demo.mp4`) — 34 s on the same emulator: list,
-      open in place, filter, offline error + Retry, Bangla, dark
+- [x] Screen recording (`docs/demo.mp4`) — 36 s on the same emulator: list,
+      open in place, swipe + Undo, theme sheet (Dark / System), offline error +
+      Retry, Bangla, dark
+- [x] Screenshots cover every screen and state plus swipe, debug switches and
+      the theme selector (`docs/screenshots/theme-selector.png`)

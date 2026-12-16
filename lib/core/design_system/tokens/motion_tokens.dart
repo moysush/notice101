@@ -5,6 +5,8 @@ import 'package:flutter/animation.dart';
 abstract final class DurationTokens {
   static const ms200 = Duration(milliseconds: 200);
   static const ms900 = Duration(milliseconds: 900);
+  static const s4 = Duration(seconds: 4);
+  static const s6 = Duration(seconds: 6);
 }
 
 abstract final class CurveTokens {

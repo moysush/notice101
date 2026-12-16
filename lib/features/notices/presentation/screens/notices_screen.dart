@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:notice101/core/design_system/design_system.dart';
+import 'package:notice101/core/theme/theme_settings_sheet.dart';
 import 'package:notice101/features/notices/domain/entities/notice.dart';
 import 'package:notice101/features/notices/domain/entities/notice_feed.dart';
 import 'package:notice101/features/notices/presentation/controllers/notices_controller.dart';
@@ -61,6 +62,7 @@ class NoticesScreen extends ConsumerWidget {
         actions: [
           if (hasNotices) const _MarkAllReadButton(),
           const _LanguageButton(),
+          const _SettingsButton(),
           if (kDebugMode) const _DebugButton(),
         ],
       ),
@@ -167,6 +169,7 @@ class _MarkAllReadButton extends ConsumerWidget {
                 controller: ref.read(noticesControllerProvider.notifier),
                 message: context.tr('error.markAllFailed'),
                 retryLabel: context.tr('common.retry'),
+                retryDuration: context.motion.snackbarRetry,
               ),
             ),
       child: Text(context.tr('notices.markAllRead')),
@@ -187,6 +190,23 @@ class _LanguageButton extends StatelessWidget {
           isBangla ? const Locale('en') : const Locale('bn'),
         ),
         child: Text(context.tr('language.switchTo')),
+      ),
+    );
+  }
+}
+
+class _SettingsButton extends StatelessWidget {
+  const _SettingsButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      icon: const Icon(Icons.settings_outlined),
+      tooltip: context.tr('theme.tooltip'),
+      onPressed: () => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (_) => const ThemeSettingsSheet(),
       ),
     );
   }
@@ -233,13 +253,14 @@ class _FillScrollable extends StatelessWidget {
 Future<void> _refresh(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
   final message = context.tr('error.refreshFailed');
+  final duration = context.motion.snackbar;
   try {
     ref.invalidate(noticesControllerProvider);
     await ref.read(noticesControllerProvider.future);
   } catch (_) {
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(SnackBar(content: Text(message), duration: duration));
   }
 }
 
@@ -256,6 +277,7 @@ void _onNoticeTap(BuildContext context, WidgetRef ref, Notice notice) {
       id: notice.id,
       message: context.tr('error.markReadFailed'),
       retryLabel: context.tr('common.retry'),
+      retryDuration: context.motion.snackbarRetry,
     ),
   );
 }
@@ -266,6 +288,7 @@ Future<void> _markRead({
   required String id,
   required String message,
   required String retryLabel,
+  required Duration retryDuration,
 }) async {
   final saved = await controller.markRead(id);
   if (saved) return;
@@ -273,12 +296,14 @@ Future<void> _markRead({
     messenger: messenger,
     message: message,
     retryLabel: retryLabel,
+    duration: retryDuration,
     onRetry: () => _markRead(
       messenger: messenger,
       controller: controller,
       id: id,
       message: message,
       retryLabel: retryLabel,
+      retryDuration: retryDuration,
     ),
   );
 }
@@ -300,6 +325,8 @@ Future<void> _onNoticeSwipe(
     doneIfUnread: context.tr('notices.markedUnread'),
     failedIfRead: context.tr('error.markReadFailed'),
     failedIfUnread: context.tr('error.markUnreadFailed'),
+    successDuration: context.motion.snackbar,
+    retryDuration: context.motion.snackbarRetry,
   );
 }
 
@@ -316,6 +343,8 @@ Future<void> _saveFromSwipe({
   required String doneIfUnread,
   required String failedIfRead,
   required String failedIfUnread,
+  required Duration successDuration,
+  required Duration retryDuration,
 }) async {
   final saved = isRead
       ? await controller.markRead(id)
@@ -325,6 +354,7 @@ Future<void> _saveFromSwipe({
       messenger: messenger,
       message: isRead ? failedIfRead : failedIfUnread,
       retryLabel: retryLabel,
+      duration: retryDuration,
       onRetry: () => _saveFromSwipe(
         messenger: messenger,
         controller: controller,
@@ -336,6 +366,8 @@ Future<void> _saveFromSwipe({
         doneIfUnread: doneIfUnread,
         failedIfRead: failedIfRead,
         failedIfUnread: failedIfUnread,
+        successDuration: successDuration,
+        retryDuration: retryDuration,
       ),
     );
     return;
@@ -345,6 +377,8 @@ Future<void> _saveFromSwipe({
     ..showSnackBar(
       SnackBar(
         content: Text(isRead ? doneIfRead : doneIfUnread),
+        duration: successDuration,
+        persist: false,
         action: SnackBarAction(
           label: undoLabel,
           onPressed: () => unawaited(
@@ -359,6 +393,8 @@ Future<void> _saveFromSwipe({
               doneIfUnread: doneIfUnread,
               failedIfRead: failedIfRead,
               failedIfUnread: failedIfUnread,
+              successDuration: successDuration,
+              retryDuration: retryDuration,
             ),
           ),
         ),
@@ -371,6 +407,7 @@ Future<void> _markAllRead({
   required NoticesController controller,
   required String message,
   required String retryLabel,
+  required Duration retryDuration,
 }) async {
   final saved = await controller.markAllRead();
   if (saved) return;
@@ -378,11 +415,13 @@ Future<void> _markAllRead({
     messenger: messenger,
     message: message,
     retryLabel: retryLabel,
+    duration: retryDuration,
     onRetry: () => _markAllRead(
       messenger: messenger,
       controller: controller,
       message: message,
       retryLabel: retryLabel,
+      retryDuration: retryDuration,
     ),
   );
 }
@@ -392,6 +431,7 @@ void _showRetrySnackBar({
   required ScaffoldMessengerState messenger,
   required String message,
   required String retryLabel,
+  required Duration duration,
   required VoidCallback onRetry,
 }) {
   messenger
@@ -399,6 +439,8 @@ void _showRetrySnackBar({
     ..showSnackBar(
       SnackBar(
         content: Text(message),
+        duration: duration,
+        persist: false,
         action: SnackBarAction(label: retryLabel, onPressed: onRetry),
       ),
     );

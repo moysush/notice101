@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:notice101/app/app.dart';
+import 'package:notice101/core/theme/theme_mode_controller.dart';
 import 'package:notice101/features/notices/data/notice_data_providers.dart';
 import 'package:notice101/features/notices/presentation/providers/notice_providers.dart';
 
@@ -11,6 +12,7 @@ Future<void> main() async {
   await EasyLocalization.ensureInitialized();
   // Loads weekday/month names for both languages ("Mon", "সোম").
   await initializeDateFormatting();
+  final initialThemeMode = await loadThemeMode();
 
   runApp(
     EasyLocalization(
@@ -27,6 +29,7 @@ Future<void> main() async {
           noticeRepositoryProvider.overrideWith(
             (ref) => ref.watch(noticeRepositoryImplProvider),
           ),
+          initialThemeModeProvider.overrideWithValue(initialThemeMode),
         ],
         child: const NoticeApp(),
       ),
