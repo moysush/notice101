@@ -162,7 +162,8 @@ Dependencies point inwards: `presentation → domain ← data`.
 
 ## AI usage
 
-All prompts, one by one: [AI_PROMPTS.md](AI_PROMPTS.md).
+How AI was used, prompt by prompt, including what it got wrong:
+[AI_PROMPTS.md](AI_PROMPTS.md).
 
 ## Deliverables checklist
 
