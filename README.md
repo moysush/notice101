@@ -101,6 +101,9 @@ Dependencies point inwards: `presentation → domain ← data`.
   weights, durations or magic numbers.
 - Material's `ColorScheme` is filled from the same semantic roles, so built-in
   widgets (chips, buttons, snackbars, switches) match ours.
+- **Fonts:** Inter for English with Hind Siliguri as the Bangla fallback. Both
+  are bundled in `assets/fonts/` with their OFL licences, so the app works
+  offline and needs no font package.
 - **To retheme:** change a primitive token (affects every role that uses it), or
   point a role at a different token in `app_colors.dart` (affects one meaning).
 

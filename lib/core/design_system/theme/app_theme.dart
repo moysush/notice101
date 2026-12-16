@@ -38,7 +38,11 @@ abstract final class AppTheme {
           inversePrimary: colors.snackbarAction,
         );
 
-    final base = ThemeData(colorScheme: scheme);
+    final base = ThemeData(
+      colorScheme: scheme,
+      fontFamily: 'Inter',
+      fontFamilyFallback: const ['HindSiliguri'],
+    );
     final textStyles = AppTextStyles.from(base.textTheme, colors);
 
     return base.copyWith(
@@ -53,6 +57,10 @@ abstract final class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        backgroundColor: colors.snackbarSurface,
+        contentTextStyle: textStyles.cardBody.copyWith(
+          color: colors.onSnackbar,
+        ),
         actionTextColor: colors.snackbarAction,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(metrics.radius.md),

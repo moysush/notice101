@@ -17,6 +17,16 @@ void main() {
       expect(theme.colorScheme.primary, colors.brand);
       expect(theme.colorScheme.surface, colors.surface);
       expect(theme.colorScheme.error, colors.danger);
+      expect(theme.snackBarTheme.backgroundColor, colors.snackbarSurface);
+      expect(theme.snackBarTheme.actionTextColor, colors.snackbarAction);
+    });
+
+    test('$name theme uses Inter with Hind Siliguri for Bangla', () {
+      expect(theme.textTheme.bodyMedium?.fontFamily, 'Inter');
+      expect(
+        theme.textTheme.bodyMedium?.fontFamilyFallback,
+        contains('HindSiliguri'),
+      );
     });
   }
 }

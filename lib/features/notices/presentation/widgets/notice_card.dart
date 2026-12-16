@@ -86,6 +86,7 @@ class NoticeCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(context.radius.md),
               side: BorderSide(
                 color: isUnread ? colors.borderStrong : colors.borderSubtle,
+                width: context.sizes.hairline,
               ),
             ),
             child: InkWell(
@@ -112,7 +113,7 @@ class NoticeCard extends StatelessWidget {
                                     ? textStyles.cardTitleUnread
                                     : textStyles.cardTitleRead,
                               ),
-                              SizedBox(height: spacing.xxs),
+                              SizedBox(height: spacing.xs),
                               Text(
                                 '$time · $category',
                                 style: textStyles.cardMeta,
@@ -203,9 +204,9 @@ class _CategoryIcon extends StatelessWidget {
     final colors = context.colors;
     final sizes = context.sizes;
     final icon = switch (category) {
-      NoticeCategory.exams => Icons.campaign_outlined,
-      NoticeCategory.classes => Icons.videocam_outlined,
-      NoticeCategory.general => Icons.description_outlined,
+      NoticeCategory.exams => Icons.campaign_rounded,
+      NoticeCategory.classes => Icons.videocam_rounded,
+      NoticeCategory.general => Icons.description_rounded,
     };
 
     return Container(

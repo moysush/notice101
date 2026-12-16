@@ -131,6 +131,28 @@ where that notice is read, and local storage only remembered read IDs. I
 changed local storage to save explicit read and unread overrides so both
 directions persist.
 
+### Prompt 9: Polish the UI
+
+**Prompt:**
+
+> Polish the existing Notice 101 UI without changing its overall design or functionality. Keep the minimal design and deep teal dark theme. Use consistent category-specific icons with softly tinted backgrounds, Hind Siliguri for Bangla and Inter for English, refine notice card spacing and borders, improve filter chip padding, make the snackbar theme-aware with a cyan Retry action in dark mode, and keep unread prominent while read notices stay readable. Check both themes, run analyze and tests.
+
+**Result:**
+
+OpenCode bundled Inter and Hind Siliguri in `assets/fonts/` and set them as the
+theme font and Bangla fallback. Replaced the outlined category icons with
+filled rounded ones inside the same soft tinted tiles. Refined card spacing,
+border width, chip padding and badge alignment. Added snackbar background and
+text roles to the theme so snackbars stay dark with a cyan action in both
+themes. Raised read-card opacity from 0.6 to 0.85 so read notices still fade
+back without losing contrast.
+
+**My decision:**
+
+I checked both themes and both languages on the emulator. I kept the same
+colours, card shape and screen layout, and added two small theme tests
+(fonts and snackbar roles), bringing the suite to 13 tests.
+
 ## 3. Issues Encountered
 
 A few things required additional investigation during development:
@@ -147,7 +169,7 @@ I ran the following checks before preparing the project:
 
 - `flutter analyze` — clean.
 - `dart format .` — applied.
-- Automated tests — 11/11 passing.
+- Automated tests — 13/13 passing.
 - Verified loading, empty, and error states.
 - Tested notice expansion and optimistic mark-as-read.
 - Tested swipe to mark read and unread, with Undo and Retry.

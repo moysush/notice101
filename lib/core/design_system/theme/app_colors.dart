@@ -23,6 +23,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.onDanger,
     required this.dangerSubtle,
     required this.onDangerSubtle,
+    required this.snackbarSurface,
+    required this.onSnackbar,
     required this.snackbarAction,
   });
 
@@ -43,6 +45,8 @@ class AppColors extends ThemeExtension<AppColors> {
     onDanger: ColorTokens.white,
     dangerSubtle: ColorTokens.red50,
     onDangerSubtle: ColorTokens.red500,
+    snackbarSurface: ColorTokens.ink950,
+    onSnackbar: ColorTokens.mist100,
     snackbarAction: ColorTokens.cyan300,
   );
 
@@ -63,7 +67,9 @@ class AppColors extends ThemeExtension<AppColors> {
     onDanger: ColorTokens.white,
     dangerSubtle: ColorTokens.red900,
     onDangerSubtle: ColorTokens.red200,
-    snackbarAction: ColorTokens.cyan600,
+    snackbarSurface: ColorTokens.ink800,
+    onSnackbar: ColorTokens.mist100,
+    snackbarAction: ColorTokens.cyan300,
   );
 
   /// Page and card background.
@@ -95,6 +101,10 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Soft error background: error-state circle.
   final Color dangerSubtle;
   final Color onDangerSubtle;
+
+  /// Snackbar background and text, kept dark in both themes.
+  final Color snackbarSurface;
+  final Color onSnackbar;
   final Color snackbarAction;
 
   @override
@@ -115,6 +125,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? onDanger,
     Color? dangerSubtle,
     Color? onDangerSubtle,
+    Color? snackbarSurface,
+    Color? onSnackbar,
     Color? snackbarAction,
   }) {
     return AppColors(
@@ -134,6 +146,8 @@ class AppColors extends ThemeExtension<AppColors> {
       onDanger: onDanger ?? this.onDanger,
       dangerSubtle: dangerSubtle ?? this.dangerSubtle,
       onDangerSubtle: onDangerSubtle ?? this.onDangerSubtle,
+      snackbarSurface: snackbarSurface ?? this.snackbarSurface,
+      onSnackbar: onSnackbar ?? this.onSnackbar,
       snackbarAction: snackbarAction ?? this.snackbarAction,
     );
   }
@@ -159,6 +173,8 @@ class AppColors extends ThemeExtension<AppColors> {
       onDanger: mix(onDanger, other.onDanger),
       dangerSubtle: mix(dangerSubtle, other.dangerSubtle),
       onDangerSubtle: mix(onDangerSubtle, other.onDangerSubtle),
+      snackbarSurface: mix(snackbarSurface, other.snackbarSurface),
+      onSnackbar: mix(onSnackbar, other.onSnackbar),
       snackbarAction: mix(snackbarAction, other.snackbarAction),
     );
   }

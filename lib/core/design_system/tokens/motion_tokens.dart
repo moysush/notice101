@@ -13,6 +13,6 @@ abstract final class CurveTokens {
 
 abstract final class OpacityTokens {
   static const double opacity45 = 0.45;
-  static const double opacity60 = 0.6;
+  static const double opacity85 = 0.85;
   static const double opacity100 = 1;
 }

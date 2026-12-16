@@ -54,6 +54,7 @@ class _FilterChip extends StatelessWidget {
     return ChoiceChip(
       label: Row(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(context.tr(filter.labelKey)),
           if (count > 0) ...[
@@ -65,12 +66,20 @@ class _FilterChip extends StatelessWidget {
       labelStyle: context.textStyles.chipLabel.copyWith(
         color: isSelected ? colors.onBrand : colors.textPrimary,
       ),
+      padding: EdgeInsets.symmetric(
+        horizontal: context.spacing.md,
+        vertical: context.spacing.sm,
+      ),
+      labelPadding: EdgeInsets.zero,
       selected: isSelected,
       showCheckmark: false,
       selectedColor: colors.brand,
       backgroundColor: colors.surface,
       shape: const StadiumBorder(),
-      side: BorderSide(color: isSelected ? colors.brand : colors.borderStrong),
+      side: BorderSide(
+        color: isSelected ? colors.brand : colors.borderStrong,
+        width: context.sizes.hairline,
+      ),
       onSelected: (_) => onSelected(),
     );
   }

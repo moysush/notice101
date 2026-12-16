@@ -49,7 +49,7 @@ class AppMetrics extends ThemeExtension<AppMetrics> {
     ),
     opacity: AppOpacity(
       full: OpacityTokens.opacity100,
-      readItem: OpacityTokens.opacity60,
+      readItem: OpacityTokens.opacity85,
       skeletonDim: OpacityTokens.opacity45,
     ),
   );
