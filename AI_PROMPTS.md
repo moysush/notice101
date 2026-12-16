@@ -93,7 +93,7 @@ I kept the revised solution and tested it again on the emulator to confirm that 
 
 **Result:**
 
-OpenCode committed the latest changes and prepared nine screenshots in `docs/screenshots/` by running the app in the emulator.
+OpenCode committed the latest changes and prepared nine screenshots in `docs/screenshots/` by running the app in the emulator (later expanded in Prompt 13).
 
 ### Prompt 7: Record a demo
 
@@ -104,7 +104,7 @@ OpenCode committed the latest changes and prepared nine screenshots in `docs/scr
 
 OpenCode used ADB to record a 34-second demonstration covering the main application features, including notice interactions, filtering, error handling, localization, and dark mode.
 
-The recording was saved as `docs/demo.mp4`.
+The recording was saved as `docs/demo.mp4` (later refreshed in Prompt 13).
 
 **My decision:**
 

@@ -54,7 +54,8 @@ lib/
 ├─ core/
 │  ├─ design_system/              # token-based design system (see below)
 │  ├─ debug/debug_flags.dart      # fail-once switches
-│  └─ network/internet_checker.dart
+│  ├─ network/internet_checker.dart
+│  └─ theme/                      # theme mode controller + settings sheet
 └─ features/notices/
    ├─ domain/                     # plain Dart: no Flutter, Riverpod or Dio
    │  ├─ entities/                # Notice, NoticeFeed, LocalizedText
