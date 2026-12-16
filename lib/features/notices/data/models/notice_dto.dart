@@ -20,12 +20,12 @@ abstract class NoticeFeedDto with _$NoticeFeedDto {
   factory NoticeFeedDto.fromJson(Map<String, dynamic> json) =>
       _$NoticeFeedDtoFromJson(json);
 
-  /// Converts to the domain model. A notice counts as read if the server
-  /// says so OR it was marked read on this device earlier.
-  NoticeFeed toEntity({required Set<String> locallyReadIds}) {
+  /// Converts to the domain model. A read state saved on this device wins
+  /// over the server's, in either direction (marked read or marked unread).
+  NoticeFeed toEntity({required Map<String, bool> readOverrides}) {
     final mapped = [
       for (final dto in notices)
-        dto.toEntity(readLocally: locallyReadIds.contains(dto.id)),
+        dto.toEntity(readOverride: readOverrides[dto.id]),
     ]..sort((a, b) => b.publishedAt.compareTo(a.publishedAt)); // newest first
 
     return NoticeFeed(serverTime: serverTime, notices: mapped);
@@ -51,7 +51,7 @@ abstract class NoticeDto with _$NoticeDto {
   factory NoticeDto.fromJson(Map<String, dynamic> json) =>
       _$NoticeDtoFromJson(json);
 
-  Notice toEntity({required bool readLocally}) {
+  Notice toEntity({bool? readOverride}) {
     return Notice(
       id: id,
       // Unknown categories fall back to "general" instead of crashing.
@@ -60,7 +60,7 @@ abstract class NoticeDto with _$NoticeDto {
       title: LocalizedText(en: titleEn, bn: titleBn),
       body: LocalizedText(en: bodyEn, bn: bodyBn),
       publishedAt: publishedAt,
-      isRead: isRead || readLocally,
+      isRead: readOverride ?? isRead,
       link: link,
     );
   }

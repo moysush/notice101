@@ -54,7 +54,7 @@ final class NoticeDioProvider extends $FunctionalProvider<Dio, Dio, Dio>
   }
 }
 
-String _$noticeDioHash() => r'd23d8f2c268791c0249b7f604ad5684ae64dfbcd';
+String _$noticeDioHash() => r'897dd119d8675bc1e2e415662a44c5ce770df3c8';
 
 /// The real repository. `main.dart` plugs it into the presentation layer's
 /// `noticeRepositoryProvider`.
@@ -109,4 +109,4 @@ final class NoticeRepositoryImplProvider
 }
 
 String _$noticeRepositoryImplHash() =>
-    r'f09ed26f600631ece86bccf07a3b4ac3890baaab';
+    r'c72576728baa6fc3fd0372c73d5f8af49578f5b5';

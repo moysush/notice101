@@ -17,8 +17,8 @@ class NoticeRepositoryImpl implements NoticeRepository {
   Future<NoticeFeed> fetchNotices() async {
     try {
       final dto = await _remote.fetchNotices();
-      final readIds = await _local.readIds();
-      return dto.toEntity(locallyReadIds: readIds);
+      final overrides = await _local.overrides();
+      return dto.toEntity(readOverrides: overrides);
     } on DioException catch (error) {
       throw NoticeFailure(error);
     }
@@ -31,7 +31,17 @@ class NoticeRepositoryImpl implements NoticeRepository {
     } on DioException catch (error) {
       throw NoticeFailure(error);
     }
-    await _saveLocally([id]);
+    await _saveLocally([id], isRead: true);
+  }
+
+  @override
+  Future<void> markUnread(String id) async {
+    try {
+      await _remote.markUnread(id);
+    } on DioException catch (error) {
+      throw NoticeFailure(error);
+    }
+    await _saveLocally([id], isRead: false);
   }
 
   @override
@@ -41,14 +51,14 @@ class NoticeRepositoryImpl implements NoticeRepository {
     } on DioException catch (error) {
       throw NoticeFailure(error);
     }
-    await _saveLocally(ids);
+    await _saveLocally(ids, isRead: true);
   }
 
   /// The server already accepted the change, so a local storage problem
   /// must not undo it in the UI. The next load fixes any gap.
-  Future<void> _saveLocally(List<String> ids) async {
+  Future<void> _saveLocally(List<String> ids, {required bool isRead}) async {
     try {
-      await _local.addReadIds(ids);
+      await _local.setRead(ids, isRead: isRead);
     } catch (_) {
       // Ignored on purpose (see above).
     }

@@ -138,6 +138,7 @@ class _NoticeList extends ConsumerWidget {
                     now: feed.serverTime,
                     isExpanded: notice.id == expandedId,
                     onTap: () => _onNoticeTap(context, ref, notice),
+                    onSwipe: () => _onNoticeSwipe(context, ref, notice),
                   );
                 },
               ),
@@ -280,6 +281,89 @@ Future<void> _markRead({
       retryLabel: retryLabel,
     ),
   );
+}
+
+/// Swipe: unread -> read or read -> unread, with Undo or Retry.
+Future<void> _onNoticeSwipe(
+  BuildContext context,
+  WidgetRef ref,
+  Notice notice,
+) {
+  return _saveFromSwipe(
+    messenger: ScaffoldMessenger.of(context),
+    controller: ref.read(noticesControllerProvider.notifier),
+    id: notice.id,
+    isRead: !notice.isRead,
+    undoLabel: context.tr('common.undo'),
+    retryLabel: context.tr('common.retry'),
+    doneIfRead: context.tr('notices.markedRead'),
+    doneIfUnread: context.tr('notices.markedUnread'),
+    failedIfRead: context.tr('error.markReadFailed'),
+    failedIfUnread: context.tr('error.markUnreadFailed'),
+  );
+}
+
+/// Shared by swipe and Undo: save one notice's read state, then offer Undo
+/// on success or Retry on failure. The opposite action is just another call.
+Future<void> _saveFromSwipe({
+  required ScaffoldMessengerState messenger,
+  required NoticesController controller,
+  required String id,
+  required bool isRead,
+  required String undoLabel,
+  required String retryLabel,
+  required String doneIfRead,
+  required String doneIfUnread,
+  required String failedIfRead,
+  required String failedIfUnread,
+}) async {
+  final saved = isRead
+      ? await controller.markRead(id)
+      : await controller.markUnread(id);
+  if (!saved) {
+    _showRetrySnackBar(
+      messenger: messenger,
+      message: isRead ? failedIfRead : failedIfUnread,
+      retryLabel: retryLabel,
+      onRetry: () => _saveFromSwipe(
+        messenger: messenger,
+        controller: controller,
+        id: id,
+        isRead: isRead,
+        undoLabel: undoLabel,
+        retryLabel: retryLabel,
+        doneIfRead: doneIfRead,
+        doneIfUnread: doneIfUnread,
+        failedIfRead: failedIfRead,
+        failedIfUnread: failedIfUnread,
+      ),
+    );
+    return;
+  }
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(isRead ? doneIfRead : doneIfUnread),
+        action: SnackBarAction(
+          label: undoLabel,
+          onPressed: () => unawaited(
+            _saveFromSwipe(
+              messenger: messenger,
+              controller: controller,
+              id: id,
+              isRead: !isRead,
+              undoLabel: undoLabel,
+              retryLabel: retryLabel,
+              doneIfRead: doneIfRead,
+              doneIfUnread: doneIfUnread,
+              failedIfRead: failedIfRead,
+              failedIfUnread: failedIfUnread,
+            ),
+          ),
+        ),
+      ),
+    );
 }
 
 Future<void> _markAllRead({

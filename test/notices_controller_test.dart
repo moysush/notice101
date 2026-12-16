@@ -28,6 +28,7 @@ class FakeNoticeRepository implements NoticeRepository {
   final List<Notice> notices;
   bool failSaves = false;
   int markReadCalls = 0;
+  int markUnreadCalls = 0;
   Completer<void>? gate;
 
   @override
@@ -38,6 +39,12 @@ class FakeNoticeRepository implements NoticeRepository {
   @override
   Future<void> markRead(String id) async {
     markReadCalls++;
+    await _save();
+  }
+
+  @override
+  Future<void> markUnread(String id) async {
+    markUnreadCalls++;
     await _save();
   }
 
@@ -107,6 +114,25 @@ void main() {
     await Future.wait([first, second]);
 
     expect(repository.markReadCalls, 1);
+  });
+
+  test('markUnread updates the list at once and saves', () async {
+    repository.gate = Completer<void>();
+
+    final save = controller().markUnread('c');
+    expect(isRead('c'), isFalse); // optimistic
+
+    repository.gate!.complete();
+    expect(await save, isTrue);
+    expect(isRead('c'), isFalse);
+    expect(repository.markUnreadCalls, 1);
+  });
+
+  test('a failed markUnread rolls the notice back to read', () async {
+    repository.failSaves = true;
+
+    expect(await controller().markUnread('c'), isFalse);
+    expect(isRead('c'), isTrue);
   });
 
   test('failed mark all read restores only what it changed', () async {

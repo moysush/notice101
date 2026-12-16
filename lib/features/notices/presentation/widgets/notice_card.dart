@@ -15,6 +15,7 @@ class NoticeCard extends StatelessWidget {
     required this.now,
     required this.isExpanded,
     required this.onTap,
+    required this.onSwipe,
     super.key,
   });
 
@@ -22,6 +23,10 @@ class NoticeCard extends StatelessWidget {
   final DateTime now;
   final bool isExpanded;
   final VoidCallback onTap;
+
+  /// Swipe right on an unread card marks it read; swipe left on a read
+  /// card marks it unread. Resolves when the save (and its snackbar) is done.
+  final Future<void> Function() onSwipe;
 
   @override
   Widget build(BuildContext context) {
@@ -40,77 +45,146 @@ class NoticeCard extends StatelessWidget {
     );
     final category = context.tr('category.${notice.category.name}');
 
-    return Semantics(
-      container: true,
-      expanded: isExpanded,
-      label: context.tr(isUnread ? 'notices.unreadA11y' : 'notices.readA11y'),
-      child: AnimatedOpacity(
-        // The open card stays clear while it is being read.
-        opacity: isUnread || isExpanded
-            ? context.opacity.full
-            : context.opacity.readItem,
-        duration: motion.fast,
-        child: Material(
-          color: colors.surface,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(context.radius.md),
-            side: BorderSide(
-              color: isUnread ? colors.borderStrong : colors.borderSubtle,
-            ),
-          ),
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: EdgeInsets.all(spacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      _CategoryIcon(
-                        category: notice.category,
-                        isUnread: isUnread,
-                      ),
-                      SizedBox(width: spacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              notice.title.of(language),
-                              style: isUnread
-                                  ? textStyles.cardTitleUnread
-                                  : textStyles.cardTitleRead,
-                            ),
-                            SizedBox(height: spacing.xxs),
-                            Text(
-                              '$time · $category',
-                              style: textStyles.cardMeta,
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (isUnread) ...[
-                        SizedBox(width: spacing.sm),
-                        Text(
-                          context.tr('notices.new'),
-                          style: textStyles.statusLabel,
-                        ),
-                      ],
-                    ],
-                  ),
-                  AnimatedSize(
-                    duration: motion.fast,
-                    curve: motion.curve,
-                    alignment: Alignment.topCenter,
-                    child: isExpanded
-                        ? _ExpandedBody(notice: notice, language: language)
-                        : const SizedBox(width: double.infinity),
-                  ),
-                ],
+    return Dismissible(
+      key: ValueKey('swipe-${notice.id}'),
+      direction: isUnread
+          ? DismissDirection.startToEnd
+          : DismissDirection.endToStart,
+      background: _SwipeBackground(
+        icon: Icons.done_all,
+        label: context.tr('notices.swipeRead'),
+        background: colors.brandSubtle,
+        foreground: colors.onBrandSubtle,
+        alignment: Alignment.centerLeft,
+      ),
+      secondaryBackground: _SwipeBackground(
+        icon: Icons.mark_email_unread_outlined,
+        label: context.tr('notices.swipeUnread'),
+        background: colors.mutedSubtle,
+        foreground: colors.onMutedSubtle,
+        alignment: Alignment.centerRight,
+      ),
+      // Always snap back: the card stays, only its read state changes.
+      confirmDismiss: (_) async {
+        await onSwipe();
+        return false;
+      },
+      child: Semantics(
+        container: true,
+        expanded: isExpanded,
+        label: context.tr(isUnread ? 'notices.unreadA11y' : 'notices.readA11y'),
+        child: AnimatedOpacity(
+          // The open card stays clear while it is being read.
+          opacity: isUnread || isExpanded
+              ? context.opacity.full
+              : context.opacity.readItem,
+          duration: motion.fast,
+          child: Material(
+            color: colors.surface,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(context.radius.md),
+              side: BorderSide(
+                color: isUnread ? colors.borderStrong : colors.borderSubtle,
               ),
             ),
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: EdgeInsets.all(spacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        _CategoryIcon(
+                          category: notice.category,
+                          isUnread: isUnread,
+                        ),
+                        SizedBox(width: spacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                notice.title.of(language),
+                                style: isUnread
+                                    ? textStyles.cardTitleUnread
+                                    : textStyles.cardTitleRead,
+                              ),
+                              SizedBox(height: spacing.xxs),
+                              Text(
+                                '$time · $category',
+                                style: textStyles.cardMeta,
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (isUnread) ...[
+                          SizedBox(width: spacing.sm),
+                          Text(
+                            context.tr('notices.new'),
+                            style: textStyles.statusLabel,
+                          ),
+                        ],
+                      ],
+                    ),
+                    AnimatedSize(
+                      duration: motion.fast,
+                      curve: motion.curve,
+                      alignment: Alignment.topCenter,
+                      child: isExpanded
+                          ? _ExpandedBody(notice: notice, language: language)
+                          : const SizedBox(width: double.infinity),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SwipeBackground extends StatelessWidget {
+  const _SwipeBackground({
+    required this.icon,
+    required this.label,
+    required this.background,
+    required this.foreground,
+    required this.alignment,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color background;
+  final Color foreground;
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.spacing;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(context.radius.md),
+      ),
+      child: Align(
+        alignment: alignment,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: spacing.lg),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: context.sizes.iconMd, color: foreground),
+              SizedBox(width: spacing.sm),
+              Text(
+                label,
+                style: context.textStyles.chipLabel.copyWith(color: foreground),
+              ),
+            ],
           ),
         ),
       ),

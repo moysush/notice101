@@ -27,22 +27,32 @@ class NoticesController extends _$NoticesController {
 
   /// Marks one notice as read. Returns false only when the save failed
   /// (the notice is unread again and the UI should offer Retry).
-  Future<bool> markRead(String id) async {
+  Future<bool> markRead(String id) => _saveRead(id, isRead: true);
+
+  /// Marks one notice as unread (swipe or undo). Returns false only when
+  /// the save failed (the notice is read again and the UI should offer Retry).
+  Future<bool> markUnread(String id) => _saveRead(id, isRead: false);
+
+  Future<bool> _saveRead(String id, {required bool isRead}) async {
     final feed = state.value;
     if (feed == null || _savingAll || _savingIds.contains(id)) return true;
     final notice = feed.notices.where((n) => n.id == id).firstOrNull;
-    if (notice == null || notice.isRead) return true;
+    if (notice == null || notice.isRead == isRead) return true;
 
-    final markNoticeRead = ref.read(markNoticeReadProvider);
     _savingIds.add(id);
-    _setRead({id}, isRead: true); // 1. optimistic: badge counts down now
+    _setRead({id}, isRead: isRead); // 1. optimistic: badge moves at once
     try {
-      await markNoticeRead(id); // 2. save
+      // 2. save
+      if (isRead) {
+        await ref.read(markNoticeReadProvider)(id);
+      } else {
+        await ref.read(markNoticeUnreadProvider)(id);
+      }
       // Applied again in case a pull-to-refresh finished during the save.
-      _setRead({id}, isRead: true);
+      _setRead({id}, isRead: isRead);
       return true;
     } catch (_) {
-      _setRead({id}, isRead: false); // 3. rollback
+      _setRead({id}, isRead: !isRead); // 3. rollback
       return false;
     } finally {
       _savingIds.remove(id);

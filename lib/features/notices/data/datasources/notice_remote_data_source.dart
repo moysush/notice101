@@ -16,6 +16,10 @@ class NoticeRemoteDataSource {
     await _dio.post<Map<String, dynamic>>('/notices/$id/read');
   }
 
+  Future<void> markUnread(String id) async {
+    await _dio.post<Map<String, dynamic>>('/notices/$id/unread');
+  }
+
   Future<void> markAllRead() async {
     await _dio.post<Map<String, dynamic>>('/notices/read-all');
   }

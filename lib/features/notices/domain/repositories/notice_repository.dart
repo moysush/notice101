@@ -12,5 +12,8 @@ abstract interface class NoticeRepository {
   Future<void> markRead(String id);
 
   /// Throws `NoticeFailure` if the save failed.
+  Future<void> markUnread(String id);
+
+  /// Throws `NoticeFailure` if the save failed.
   Future<void> markAllRead(List<String> ids);
 }

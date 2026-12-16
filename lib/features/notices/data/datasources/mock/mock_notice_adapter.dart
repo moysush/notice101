@@ -14,6 +14,7 @@ import 'package:notice101/core/network/internet_checker.dart';
 /// | GET  /notices               | { server_time, notices: [...] }  |
 /// | GET  /notices?filter=unread | same shape, unread only          |
 /// | POST /notices/{id}/read     | { id, is_read: true }            |
+/// | POST /notices/{id}/unread   | { id, is_read: false }           |
 /// | POST /notices/read-all      | { updated: `count` }              |
 ///
 /// Read flags live in memory here, so after a successful save the next GET
@@ -26,7 +27,7 @@ class MockNoticeAdapter implements HttpClientAdapter {
   static const loadDelay = Duration(seconds: 5);
   static const saveDelay = Duration(milliseconds: 600);
   static const _seedAsset = 'assets/mock/notices.json';
-  static final _markReadPath = RegExp(r'^/notices/([^/]+)/read$');
+  static final _setReadPath = RegExp(r'^/notices/([^/]+)/(read|unread)$');
 
   final DebugFlags _flags;
   final InternetChecker _internet;
@@ -50,9 +51,14 @@ class MockNoticeAdapter implements HttpClientAdapter {
     if (method == 'POST' && path == '/notices/read-all') {
       return _markAllRead(options, notices);
     }
-    final readMatch = _markReadPath.firstMatch(path);
+    final readMatch = _setReadPath.firstMatch(path);
     if (method == 'POST' && readMatch != null) {
-      return _markRead(options, notices, readMatch.group(1)!);
+      return _setRead(
+        options,
+        notices,
+        readMatch.group(1)!,
+        isRead: readMatch.group(2) == 'read',
+      );
     }
     return _json(404, {'message': 'Not found'});
   }
@@ -82,11 +88,12 @@ class MockNoticeAdapter implements HttpClientAdapter {
     });
   }
 
-  Future<ResponseBody> _markRead(
+  Future<ResponseBody> _setRead(
     RequestOptions options,
     List<Map<String, dynamic>> notices,
-    String id,
-  ) async {
+    String id, {
+    required bool isRead,
+  }) async {
     await Future<void>.delayed(saveDelay);
     await _failIfOffline(options);
     if (_flags.consumeFailNextSave()) {
@@ -96,8 +103,8 @@ class MockNoticeAdapter implements HttpClientAdapter {
     final notice = notices.where((n) => n['id'] == id).firstOrNull;
     if (notice == null) return _json(404, {'message': 'Notice not found'});
 
-    notice['is_read'] = true;
-    return _json(200, {'id': id, 'is_read': true});
+    notice['is_read'] = isRead;
+    return _json(200, {'id': id, 'is_read': isRead});
   }
 
   Future<ResponseBody> _markAllRead(

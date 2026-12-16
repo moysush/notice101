@@ -35,9 +35,10 @@ In debug builds, a **bug icon** in the top bar opens the debug switches.
 |---|---|
 | Loading (skeleton) | Start the app, or tap the bug icon → **Reload now**. |
 | Empty ("No notices yet") | Bug icon → **Return no notices** → **Reload now**. Or comment out the `'notices'` line in `mock_notice_adapter.dart` as the comment there explains. |
-| Error + Retry | Turn on airplane mode → bug icon → **Reload now**. Turn it off again and tap **Retry**. Or use **Fail the next load**. |
+| Error + Retry | Turn on airplane mode, fully close the app and start it again. Turn the network back on and tap **Retry**. |
 | Notice opened in place | Tap any card. The unread badge counts down at once. |
 | Save failed (rollback) | Bug icon → **Fail the next save**, then open an unread notice. It becomes unread again and a snackbar offers **Retry**. |
+| Swipe read / unread + Undo | Swipe an unread card right to mark it read, or a read card left to mark it unread. The snackbar offers **Undo**; a failed save rolls back with **Retry**. |
 | "You're all caught up" | Tap **Mark all read**, then the **Unread** chip. |
 | Read state survives restart | Open a notice, fully close the app, start it again. |
 
@@ -58,7 +59,7 @@ lib/
    │  ├─ entities/                # Notice, NoticeFeed, LocalizedText
    │  ├─ failures/                # NoticeFailure
    │  ├─ repositories/            # NoticeRepository (interface)
-   │  └─ usecases/                # GetNotices, MarkNoticeRead, MarkAllNoticesRead
+   │  └─ usecases/                # GetNotices, MarkNoticeRead, MarkNoticeUnread, MarkAllNoticesRead
    ├─ data/
    │  ├─ datasources/             # remote (Dio), local (shared_preferences), mock/
    │  ├─ models/                  # JSON DTOs + mapping to entities
@@ -107,7 +108,8 @@ Dependencies point inwards: `presentation → domain ← data`.
 
 - **The mock API is a Dio adapter** (`MockNoticeAdapter`). The app calls Dio
   as it would call a real server, so swapping in a real API only means removing
-  the adapter. It answers the four calls from the brief and keeps read flags in
+  the adapter. It answers the four calls from the brief plus
+  `POST /notices/{id}/unread` for swipe-to-unread, and keeps read flags in
   memory, so the next GET returns the new state.
 - **5 second load delay.** The brief says both 5 s and 0.5 s; the states
   section asks for 5 s. It is one constant, `MockNoticeAdapter.loadDelay`.
@@ -125,9 +127,17 @@ Dependencies point inwards: `presentation → domain ← data`.
   it would vanish while the student is reading it.
 - **After a failed save the card stays open**, with the "New" label back. Closing
   it would hide what the student was reading.
-- **Read state on the device:** read IDs are saved with `shared_preferences`
-  after a successful save. On load, a notice is read if the server *or* the
-  device says so. Writes are queued so two quick saves can't overwrite each other.
+- **Swipe to mark read or unread.** The card is wrapped in a `Dismissible` that
+  always snaps back; the swipe only triggers the save, the card stays and its
+  read state flips. Right swipes only work on unread cards, left swipes only on
+  read cards. Success shows Undo (which is the opposite save), failure rolls
+  back with Retry — the same controller path as tap and "Mark all read".
+- **Read state on the device:** the device stores an explicit override per
+  notice it changed (`shared_preferences`), read *or* unread, after a
+  successful save. An unread override is needed because the mock server starts
+  every launch from the seed file, where some notices are read. On load, the
+  device override wins over the server. Writes are queued so two quick saves
+  can't overwrite each other.
 - **Fixed server time.** The brief's `published_at` has no date, but the
   wireframes show "Yesterday" and "Mon". The mock data uses full ISO dates and a
   `server_time`, and relative times are counted from `server_time`. Screenshots
@@ -142,9 +152,14 @@ Dependencies point inwards: `presentation → domain ← data`.
 - **Language:** a button in the top bar switches between English and Bangla. The
   choice is remembered. Numbers and dates follow the language (৩, সোম).
 
+## Bonus
+
+- Category filter chips: All / Unread / Exams / Classes / General.
+- Swipe to mark read or unread with Undo (and Retry on failure).
+- Attachment chip when a notice has a link. Tapping copies the link.
+
 ## What I cut
 
-- Swipe to mark read or unread with undo (bonus).
 - Opening attachment links in a browser: the attachment chip copies the link,
   to avoid adding `url_launcher` for a mock URL.
 - An in-app light/dark switch: the app follows the phone setting.
@@ -153,7 +168,7 @@ Dependencies point inwards: `presentation → domain ← data`.
 
 ## With more time
 
-- Swipe actions with undo, and opening links.
+- Opening links in a browser.
 - Golden tests for the light and dark themes in both languages.
 - A tablet layout with a wider list.
 - Check the brand cyan's contrast for small text, and use a darker shade for

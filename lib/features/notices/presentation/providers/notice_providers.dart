@@ -2,6 +2,7 @@ import 'package:notice101/features/notices/domain/repositories/notice_repository
 import 'package:notice101/features/notices/domain/usecases/get_notices.dart';
 import 'package:notice101/features/notices/domain/usecases/mark_all_notices_read.dart';
 import 'package:notice101/features/notices/domain/usecases/mark_notice_read.dart';
+import 'package:notice101/features/notices/domain/usecases/mark_notice_unread.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'notice_providers.g.dart';
@@ -22,6 +23,11 @@ GetNotices getNotices(Ref ref) {
 @Riverpod(keepAlive: true)
 MarkNoticeRead markNoticeRead(Ref ref) {
   return MarkNoticeRead(ref.watch(noticeRepositoryProvider));
+}
+
+@Riverpod(keepAlive: true)
+MarkNoticeUnread markNoticeUnread(Ref ref) {
+  return MarkNoticeUnread(ref.watch(noticeRepositoryProvider));
 }
 
 @Riverpod(keepAlive: true)

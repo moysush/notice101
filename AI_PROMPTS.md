@@ -110,6 +110,27 @@ The recording was saved as `docs/demo.mp4`.
 
 I used the emulator for the recording.
 
+### Prompt 8: Add swipe with undo
+
+**Prompt:**
+> Lets build swipe to mark read or unread with undo too.
+
+**Result:**
+
+OpenCode added a `Dismissible` around each notice card. Swiping an unread card
+right marks it read, and swiping a read card left marks it unread. The card
+snaps back and only its read state changes. A snackbar offers Undo, and a
+failed save rolls back with Retry. This added a `markUnread` path through the
+repository, use case, mock API route and controller, plus two controller tests.
+
+**My decision:**
+
+While testing on the emulator, I noticed that marking a notice unread survived
+the session but not an app restart: the mock server reloads the seed file,
+where that notice is read, and local storage only remembered read IDs. I
+changed local storage to save explicit read and unread overrides so both
+directions persist.
+
 ## 3. Issues Encountered
 
 A few things required additional investigation during development:
@@ -126,15 +147,16 @@ I ran the following checks before preparing the project:
 
 - `flutter analyze` — clean.
 - `dart format .` — applied.
-- Automated tests — 9/9 passing.
+- Automated tests — 11/11 passing.
 - Verified loading, empty, and error states.
 - Tested notice expansion and optimistic mark-as-read.
+- Tested swipe to mark read and unread, with Undo and Retry.
 - Tested unread count and filtering.
 - Tested mark all as read and failed-save rollback.
 - Tested Retry, English and Bangla, and light and dark themes.
-- Verified read-state persistence after restarting the application.
+- Verified read and unread state persistence after restarting the application.
 
-The project also includes nine screenshots and a 34-second emulator recording.
+The project also includes ten screenshots and a 34-second emulator recording.
 
 ## 5. Reflection
 

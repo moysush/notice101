@@ -11,7 +11,11 @@
     "unreadCount": "{n} unread",
     "attachment": "Attachment",
     "linkCopied": "Link copied",
-    "loading": "Loading notices"
+    "loading": "Loading notices",
+    "swipeRead": "Mark read",
+    "swipeUnread": "Mark unread",
+    "markedRead": "Marked as read",
+    "markedUnread": "Marked as unread"
   },
   "filters": {
     "all": "All",
@@ -44,10 +48,12 @@
     "loadBody": "Check your connection and try again.",
     "refreshFailed": "Couldn't refresh. Showing the last saved notices.",
     "markReadFailed": "Couldn't mark as read",
-    "markAllFailed": "Couldn't mark all as read"
+    "markAllFailed": "Couldn't mark all as read",
+    "markUnreadFailed": "Couldn't mark as unread"
   },
   "common": {
-    "retry": "Retry"
+    "retry": "Retry",
+    "undo": "Undo"
   },
   "language": {
     "switchTo": "বাংলা",
